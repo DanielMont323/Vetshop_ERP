@@ -74,7 +74,9 @@ describe('durante el turno', () => {
 
   test('retiro de efectivo con PIN del dueño; no más de lo que hay en caja', async () => {
     const retirar = cuerpo => api(cajero, 'post', `/api/turnos/${turno.id}/retiros`).send(cuerpo);
-    expect((await retirar({ monto: 5000, motivo: 'Pago de garrafón', autorizacion: { usuario: dueno.usuario.usuario, pin: '0000' } })).status).toBe(401);
+    const pinMalo = await retirar({ monto: 5000, motivo: 'Pago de garrafón', autorizacion: { usuario: dueno.usuario.usuario, pin: '0000' } });
+    expect(pinMalo.status).toBe(401);
+    expect(pinMalo.body.codigo).toBe('PIN_INCORRECTO'); // la pantalla no cierra la sesión por esto
     expect((await retirar({ monto: 10000000, motivo: 'Demasiado', autorizacion: pinDueno() })).body.codigo).toBe('EFECTIVO_INSUFICIENTE');
     const ok = await retirar({ monto: 5000, motivo: 'Pago de garrafón', autorizacion: pinDueno() });
     expect(ok.status).toBe(201);

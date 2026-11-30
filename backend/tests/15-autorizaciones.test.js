@@ -22,7 +22,7 @@ test('PIN incorrecto → 401 y cuenta el intento; 5 seguidos bloquean el PIN (no
   const dueno = await h.crearUsuario({ rol: 'dueno', pin: '4821' });
   const intentar = pin => verificarPin({ usuario: dueno.usuario, pin, permiso: 'autorizar:cancelacion' });
   for (let i = 1; i < MAX_INTENTOS_PIN; i++) {
-    await expect(intentar('0000')).rejects.toMatchObject({ status: 401 });
+    await expect(intentar('0000')).rejects.toMatchObject({ status: 401, codigo: 'PIN_INCORRECTO' });
     expect((await Usuario.findById(dueno._id)).intentosPinFallidos).toBe(i);
   }
   await expect(intentar('0000')).rejects.toMatchObject({ status: 429 });

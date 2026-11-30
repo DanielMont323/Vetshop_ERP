@@ -10,7 +10,10 @@
 // - Si se indica `sucursal`, el autorizador (salvo el dueño) debe tenerla asignada.
 const Usuario = require('../models/Usuario');
 const { existePermiso, tienePermiso } = require('../config/permisos');
-const { noAutenticado, sinPermiso, demasiadosIntentos } = require('../helpers/errores');
+const { ErrorApp, sinPermiso, demasiadosIntentos } = require('../helpers/errores');
+
+// 401 con código propio: es el PIN del que autoriza, no la sesión de quien opera (la pantalla no debe cerrar la sesión)
+const pinIncorrecto = () => new ErrorApp(401, 'Usuario o PIN de autorización incorrectos', 'PIN_INCORRECTO');
 
 const MAX_INTENTOS_PIN = 5;
 const MINUTOS_BLOQUEO_PIN = 15;
@@ -23,7 +26,7 @@ async function verificarPin({ usuario: nombreUsuario, pin, permiso, sucursal }, 
     .session(session || null);
 
   if (!autorizador || !autorizador.activo || !autorizador.usaPin() || !autorizador.pinHash) {
-    throw noAutenticado('Usuario o PIN de autorización incorrectos');
+    throw pinIncorrecto();
   }
   if (autorizador.pinBloqueadoHasta && autorizador.pinBloqueadoHasta > new Date()) {
     throw demasiadosIntentos('El PIN está bloqueado por varios intentos fallidos. Intenta más tarde.');
@@ -43,7 +46,7 @@ async function verificarPin({ usuario: nombreUsuario, pin, permiso, sucursal }, 
       );
       throw demasiadosIntentos('El PIN quedó bloqueado por varios intentos fallidos. Intenta más tarde.');
     }
-    throw noAutenticado('Usuario o PIN de autorización incorrectos');
+    throw pinIncorrecto();
   }
 
   if (!tienePermiso(autorizador.rol, permiso)) {

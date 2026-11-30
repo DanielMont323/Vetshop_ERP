@@ -22,13 +22,14 @@ api.interceptors.request.use(config => {
   return config;
 });
 
-// Un 401 (sesión vencida o contraseña cambiada) manda al login, salvo el del propio login,
-// para que se vea el mensaje de "credenciales inválidas".
+// Un 401 (sesión vencida o contraseña cambiada) manda al login, salvo el del propio login (para que se vea
+// «credenciales inválidas») y el de un PIN de autorización equivocado (PIN_INCORRECTO: la sesión sigue bien).
 api.interceptors.response.use(
   respuesta => respuesta,
   error => {
     const esLogin = (error.config?.url || '').includes('/auth/login');
-    if (error.response?.status === 401 && !esLogin) {
+    const pinIncorrecto = error.response?.data?.codigo === 'PIN_INCORRECTO';
+    if (error.response?.status === 401 && !esLogin && !pinIncorrecto) {
       localStorage.removeItem(CLAVE_TOKEN);
       if (window.location.pathname !== '/login') window.location.href = '/login';
     }
