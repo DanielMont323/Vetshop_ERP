@@ -48,7 +48,8 @@ export default function ResultadoCorte({ turno, alCerrar }) {
         Conteo: {formatearFecha(c.fecha, true)} · {c.ventas} venta{c.ventas === 1 ? '' : 's'} · {c.canceladas} cancelada{c.canceladas === 1 ? '' : 's'}
         {c.abonos ? ` · ${c.abonos} abono${c.abonos === 1 ? '' : 's'} de clientes` : ''}
       </p>
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
         <thead className="bg-slate-100 text-left">
           <tr><th className="px-3 py-2">Forma de pago</th><th className="px-3 py-2 text-right">Esperado</th><th className="px-3 py-2 text-right">Contado</th><th className="px-3 py-2 text-right">Diferencia</th></tr>
         </thead>
@@ -62,7 +63,8 @@ export default function ResultadoCorte({ turno, alCerrar }) {
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
 
       {turno.estado === 'cerrado' && turno.cierre?.justificacion && (
         <p className="text-sm">Cerrado con diferencia. Justificación: <em>{turno.cierre.justificacion}</em> · Autorizó {turno.cierre.autorizadoPorNombre}</p>

@@ -81,7 +81,8 @@ export default function ConfiguracionCaja() {
         <h3 className="font-semibold">Motivos de descuento</h3>
         <p className="text-sm text-slate-600">En la caja, el cajero elige el motivo de cada descuento (botones 5, 10 y 15 %). Cada motivo tiene un máximo y puede pedir o no tu PIN. Un descuento sin motivo siempre pide PIN.</p>
       </div>
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
         <thead className="text-left text-slate-500"><tr><th className="py-1">Motivo</th><th className="py-1 w-24">Máximo %</th><th className="py-1 w-24">Pide PIN</th><th className="w-8" /></tr></thead>
         <tbody>
           {motivos.map((m, i) => (
@@ -93,7 +94,8 @@ export default function ConfiguracionCaja() {
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
       {motivos.length < 20 && <button type="button" onClick={() => setMotivos([...motivos, { nombre: '', maximo: '10', requierePin: true }])} className="text-sm text-emerald-700 underline">+ Agregar motivo</button>}
       {lealtad && (
         <div className="border-t border-slate-100 pt-4 space-y-3">

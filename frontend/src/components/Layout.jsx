@@ -1,7 +1,8 @@
-import { Suspense } from 'react';
-import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
-import { ArrowLeftRight, BadgePercent, BarChart3, Bell, BookUser, ClipboardList, HandCoins, Landmark, Receipt, Thermometer, Settings, Boxes, Calculator, FileText, KeyRound, LogOut, Package, PawPrint, ReceiptText, ShoppingCart, Store, Tags, Truck, Users } from 'lucide-react';
+import { Suspense, useEffect, useState } from 'react';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { KeyRound, LogOut, Menu, PawPrint, Store, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import MenuNavegacion from './MenuNavegacion';
 
 const NOMBRES_ROL = {
   cajero: 'Cajero',
@@ -10,74 +11,110 @@ const NOMBRES_ROL = {
   dueno: 'Dueño'
 };
 
+function SelectorSucursal() {
+  const { usuario, sucursalActiva, elegirSucursal } = useAuth();
+  return (
+    <label className="flex items-center gap-2 text-sm min-w-0">
+      <Store size={16} aria-hidden="true" className="shrink-0" />
+      <span className="sr-only">Sucursal</span>
+      <select
+        className="rounded-lg border border-slate-300 px-2 py-1 max-w-[9rem] sm:max-w-none"
+        value={sucursalActiva || ''}
+        onChange={e => elegirSucursal(e.target.value)}
+      >
+        {usuario.sucursales.length === 0 && <option value="">Sin sucursales</option>}
+        {usuario.sucursales.map(s => (
+          <option key={s.id} value={s.id}>
+            {s.nombre}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// Panel lateral del celular: secciones, usuario, contraseña y salir
+function PanelMovil({ alCerrar }) {
+  const { usuario, cerrarSesion } = useAuth();
+  useEffect(() => {
+    const teclas = e => e.key === 'Escape' && alCerrar();
+    document.addEventListener('keydown', teclas);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', teclas);
+      document.body.style.overflow = '';
+    };
+  }, [alCerrar]);
+
+  return (
+    <div className="fixed inset-0 z-30 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
+      <button type="button" aria-label="Cerrar menú" className="absolute inset-0 bg-slate-900/40" onClick={alCerrar} />
+      <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-xl flex flex-col">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+          <span className="flex items-center gap-2 text-emerald-700 font-semibold">
+            <PawPrint size={20} aria-hidden="true" /> Huellitas Vetshop
+          </span>
+          <button type="button" onClick={alCerrar} aria-label="Cerrar menú" className="p-2 -mr-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-3">
+          <MenuNavegacion vertical alElegir={alCerrar} />
+        </div>
+        <div className="border-t border-slate-200 p-3 text-sm space-y-1">
+          <p className="px-3 py-1">
+            {usuario.nombre} <span className="text-slate-500">· {NOMBRES_ROL[usuario.rol]}</span>
+          </p>
+          <Link to="/cambiar-password" onClick={alCerrar} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-100">
+            <KeyRound size={18} aria-hidden="true" /> Contraseña
+          </Link>
+          <button type="button" onClick={cerrarSesion} className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-600 hover:bg-slate-100">
+            <LogOut size={18} aria-hidden="true" /> Salir
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 // Marco de las pantallas con sesión: encabezado con usuario, selector de sucursal y salir.
+// En celular y tableta (< lg) el menú se abre desde un panel lateral.
 export default function Layout() {
-  const { usuario, cargando, sucursalActiva, elegirSucursal, cerrarSesion, puede } = useAuth();
+  const { usuario, cargando, cerrarSesion } = useAuth();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => setMenuAbierto(false), [pathname]);
 
   if (cargando) return <p className="p-6 text-slate-500">Cargando…</p>;
   if (!usuario) return <Navigate to="/login" replace />;
 
   return (
     <div className="min-h-screen">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-4">
-          <Link to="/" className="flex items-center gap-2 text-emerald-700 font-semibold">
-            <PawPrint size={20} aria-hidden="true" /> Huellitas Vetshop
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 lg:static">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 lg:gap-4">
+          <button
+            type="button"
+            onClick={() => setMenuAbierto(true)}
+            aria-label="Abrir menú"
+            className="lg:hidden p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100"
+          >
+            <Menu size={22} aria-hidden="true" />
+          </button>
+          <Link to="/" className="flex items-center gap-2 text-emerald-700 font-semibold min-w-0">
+            <PawPrint size={20} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">Huellitas Vetshop</span>
           </Link>
 
-          {puede('catalogo:ver') && (
-            <nav className="flex flex-wrap items-center gap-1 text-sm">
-              {[
-                puede('reportes:ver') && ['/reportes', 'Reportes', BarChart3],
-                puede('ventas:cobrar') && ['/caja', 'Caja', ShoppingCart],
-                puede('corte:capturar_conteo') && ['/corte', 'Turno y corte', Calculator],
-                (puede('ventas:ver_todas') || puede('ventas:ver_propias_del_dia')) && ['/ventas', 'Ventas', ReceiptText],
-                (puede('clientes:registrar') || puede('clientes:gestionar')) && ['/clientes', 'Clientes', BookUser],
-                puede('clientes:registrar') && ['/recordatorios', 'Recordatorios', Bell],
-                (puede('cobranza:ver') || puede('cobranza:registrar_abono')) && ['/cobranza', 'Cobranza', HandCoins],
-                puede('facturacion:emitir') && ['/facturas', 'Facturas', Receipt],
-                puede('recetas:capturar') && ['/recetas', 'Recetas', FileText],
-                puede('existencias:ver') && ['/existencias', 'Existencias', Boxes],
-                puede('recepcion:registrar') && ['/compras', 'Recepción', Truck],
-                puede('traspasos:gestionar') && ['/traspasos', 'Traspasos', ArrowLeftRight],
-                puede('conteo_fisico:capturar') && ['/conteos', 'Conteo', ClipboardList],
-                puede('cadena_frio:capturar') && ['/cadena-frio', 'Frío', Thermometer],
-                puede('recepcion:registrar') && ['/proveedores', 'Proveedores', Users],
-                puede('cuentas_pagar:gestionar') && ['/cuentas-por-pagar', 'Por pagar', Landmark],
-                ['/productos', 'Productos', Package],
-                ['/listas-precios', 'Precios', Tags],
-                ['/promociones', 'Promociones', BadgePercent],
-                puede('usuarios:gestionar') && ['/administracion', 'Administración', Settings]
-              ].filter(Boolean).map(([ruta, texto, Icono]) => (
-                <NavLink
-                  key={ruta}
-                  to={ruta}
-                  className={({ isActive }) => `flex items-center gap-1 rounded-lg px-2 py-1 ${isActive ? 'bg-emerald-100 text-emerald-800' : 'text-slate-600 hover:bg-slate-100'}`}
-                >
-                  <Icono size={16} aria-hidden="true" /> {texto}
-                </NavLink>
-              ))}
-            </nav>
-          )}
+          <div className="hidden lg:block">
+            <MenuNavegacion />
+          </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <Store size={16} aria-hidden="true" />
-            <span className="sr-only">Sucursal</span>
-            <select
-              className="rounded-lg border border-slate-300 px-2 py-1"
-              value={sucursalActiva || ''}
-              onChange={e => elegirSucursal(e.target.value)}
-            >
-              {usuario.sucursales.length === 0 && <option value="">Sin sucursales</option>}
-              {usuario.sucursales.map(s => (
-                <option key={s.id} value={s.id}>
-                  {s.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="ml-auto lg:ml-0">
+            <SelectorSucursal />
+          </div>
 
-          <div className="ml-auto flex items-center gap-3 text-sm">
+          <div className="hidden lg:flex ml-auto items-center gap-3 text-sm">
             <span>
               {usuario.nombre} <span className="text-slate-500">· {NOMBRES_ROL[usuario.rol]}</span>
             </span>
@@ -90,7 +127,8 @@ export default function Layout() {
           </div>
         </div>
       </header>
-      <main className="max-w-6xl mx-auto p-4">
+      {menuAbierto && <PanelMovil alCerrar={() => setMenuAbierto(false)} />}
+      <main className="max-w-6xl mx-auto p-3 sm:p-4">
         <Suspense fallback={<p className="text-slate-500">Cargando…</p>}>
           <Outlet />
         </Suspense>

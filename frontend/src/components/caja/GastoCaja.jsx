@@ -48,8 +48,8 @@ export default function GastoCaja({ turnoId, alCerrar, alRegistrar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Gasto de caja</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -68,8 +68,8 @@ export default function GastoCaja({ turnoId, alCerrar, alRegistrar }) {
               <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" value={detalle} onChange={e => setDetalle(e.target.value)} maxLength={150} placeholder="¿Para qué fue?" /></label>
             <p className="text-xs text-slate-500">Hasta {formatearDinero(config.topeGastoSinPin)} por turno sin autorización del dueño.</p>
             {pidePin && (
-              <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-2 gap-2">
-                <p className="col-span-2 text-sm text-amber-900">
+              <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <p className="sm:col-span-2 text-sm text-amber-900">
                   Pasa del tope sin PIN (quedan {formatearDinero(pidePin.disponible ?? 0)} de {formatearDinero(pidePin.tope ?? config.topeGastoSinPin)}): autoriza el dueño.
                 </p>
                 <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} autoComplete="off" />

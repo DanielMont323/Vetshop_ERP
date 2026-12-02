@@ -108,14 +108,14 @@ function FormularioCliente({ cliente, alCerrar, alGuardar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-lg p-6 space-y-3 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{cliente ? cliente.nombre : 'Nuevo cliente'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
         </div>
-        <fieldset disabled={guardando} className="grid grid-cols-2 gap-3">
-          <label className="col-span-2 block text-sm"><span className="font-medium">Nombre</span>
+        <fieldset disabled={guardando} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Nombre</span>
             <input className={campo} value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} required maxLength={120} /></label>
           <label className="block text-sm"><span className="font-medium">Tipo</span>
             <select className={campo} value={f.tipo} onChange={e => setF({ ...f, tipo: e.target.value })}>{TIPOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
@@ -125,13 +125,13 @@ function FormularioCliente({ cliente, alCerrar, alGuardar }) {
             <input className={campo} value={f.rfc} onChange={e => setF({ ...f, rfc: e.target.value })} maxLength={13} /></label>
           <label className="block text-sm"><span className="font-medium">Teléfono</span>
             <input className={campo} value={f.telefono} onChange={e => setF({ ...f, telefono: e.target.value })} maxLength={20} /></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">Correo</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Correo</span>
             <input type="email" className={campo} value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
-          <div className="col-span-2 rounded-lg border border-slate-200 p-3 grid grid-cols-2 gap-3">
-            <p className="col-span-2 text-sm font-medium">Datos para facturar (como en su constancia de situación fiscal)</p>
-            <label className="col-span-2 block text-sm"><span>Razón social</span>
+          <div className="sm:col-span-2 rounded-lg border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <p className="sm:col-span-2 text-sm font-medium">Datos para facturar (como en su constancia de situación fiscal)</p>
+            <label className="sm:col-span-2 block text-sm"><span>Razón social</span>
               <input className={campo} value={fiscal.razonSocial} onChange={e => setFiscal({ ...fiscal, razonSocial: e.target.value })} maxLength={254} placeholder="Sin «S.A. de C.V.» si así viene en la constancia" /></label>
-            <label className="col-span-2 block text-sm"><span>Régimen fiscal</span>
+            <label className="sm:col-span-2 block text-sm"><span>Régimen fiscal</span>
               <select className={campo} value={fiscal.regimen} onChange={e => setFiscal({ ...fiscal, regimen: e.target.value })}>
                 <option value="">—</option>
                 {Object.entries(REGIMENES).map(([k, n]) => <option key={k} value={k}>{k} · {n}</option>)}
@@ -143,8 +143,8 @@ function FormularioCliente({ cliente, alCerrar, alGuardar }) {
                 {Object.entries(USOS_CFDI).map(([k, n]) => <option key={k} value={k}>{k} · {n}</option>)}
               </select></label>
           </div>
-          <div className="col-span-2 rounded-lg border border-slate-200 p-3 grid grid-cols-2 gap-3">
-            <label className="col-span-2 flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={credito.activo} onChange={e => setCredito({ ...credito, activo: e.target.checked })} /> Tiene crédito</label>
+          <div className="sm:col-span-2 rounded-lg border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="sm:col-span-2 flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={credito.activo} onChange={e => setCredito({ ...credito, activo: e.target.checked })} /> Tiene crédito</label>
             {credito.activo && (
               <>
                 <label className="block text-sm"><span className="font-medium">Límite de crédito</span>
@@ -157,9 +157,9 @@ function FormularioCliente({ cliente, alCerrar, alGuardar }) {
                   <input className={campo} type="number" min={0} max={60} value={credito.diasProntoPago} onChange={e => setCredito({ ...credito, diasProntoPago: e.target.value })} /></label>
               </>
             )}
-            {errorCredito && <p role="alert" className="col-span-2 text-sm text-red-700">{errorCredito}</p>}
+            {errorCredito && <p role="alert" className="sm:col-span-2 text-sm text-red-700">{errorCredito}</p>}
           </div>
-          {cliente && <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.activo} onChange={e => setF({ ...f, activo: e.target.checked })} /> Activo</label>}
+          {cliente && <label className="sm:col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.activo} onChange={e => setF({ ...f, activo: e.target.checked })} /> Activo</label>}
         </fieldset>
         <div className="flex justify-end gap-3">
           <button type="button" onClick={alCerrar} className="rounded-lg border border-slate-300 px-4 py-2">Cancelar</button>

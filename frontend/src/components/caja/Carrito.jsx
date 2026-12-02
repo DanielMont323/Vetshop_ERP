@@ -15,7 +15,8 @@ export default function Carrito({ lineas, calculos, motivos = [], alCambiar, alQ
     );
   }
   return (
-    <table className="w-full text-sm">
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
       <thead className="bg-slate-100 text-left sticky top-0">
         <tr>
           <th className="px-2 py-2">Producto</th>
@@ -116,6 +117,7 @@ export default function Carrito({ lineas, calculos, motivos = [], alCambiar, alQ
           );
         })}
       </tbody>
-    </table>
+      </table>
+    </div>
   );
 }

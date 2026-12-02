@@ -41,15 +41,15 @@ export default function FacturaGlobal({ alCerrar, alEmitir }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={emitir} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={emitir} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Factura global</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
         </div>
         <p className="text-sm text-slate-600">Incluye las ventas de contado que nadie facturó (público en general). Las ventas a crédito se facturan a su cliente.</p>
-        <fieldset disabled={enviando} className="grid grid-cols-2 gap-3">
-          <label className="col-span-2 block text-sm"><span className="font-medium">Periodicidad</span>
+        <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Periodicidad</span>
             <select className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" value={periodicidad} onChange={e => setPeriodicidad(e.target.value)}>
               <option value="dia">Diaria</option><option value="semana">Semanal</option><option value="quincena">Quincenal</option><option value="mes">Mensual</option>
             </select></label>

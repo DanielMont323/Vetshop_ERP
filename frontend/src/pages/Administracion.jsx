@@ -14,7 +14,7 @@ export default function Administracion() {
   return (
     <section className="space-y-4">
       <h2 className="text-lg font-semibold">Administración</h2>
-      <div className="flex gap-2" role="tablist">
+      <div className="flex flex-wrap gap-2" role="tablist">
         {PESTANAS.map(([v, t]) => (
           <button key={v} type="button" role="tab" aria-selected={pestana === v} onClick={() => setPestana(v)}
             className={`rounded-lg px-3 py-1.5 text-sm border ${pestana === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-slate-300'}`}>{t}</button>

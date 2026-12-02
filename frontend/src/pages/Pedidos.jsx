@@ -120,7 +120,8 @@ export default function Pedidos() {
               <button type="button" onClick={() => imprimir(p)} aria-label={`Imprimir pedido ${p.folio}`} title="Imprimir / guardar como PDF" className="rounded-lg border border-slate-300 px-2 py-1.5"><Printer size={16} /></button>
               {['borrador', 'enviado', 'parcial'].includes(p.estado) && <button type="button" onClick={() => cancelar(p)} aria-label={`Cancelar pedido ${p.folio}`} className="rounded-lg border border-slate-300 px-2 py-1.5 text-slate-500"><X size={16} /></button>}
             </div>
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
               <tbody>
                 {p.partidas.map(x => (
                   <tr key={String(x.producto)} className="border-t border-slate-50">
@@ -130,7 +131,8 @@ export default function Pedidos() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+              </table>
+            </div>
           </div>
         ))}
       </div>

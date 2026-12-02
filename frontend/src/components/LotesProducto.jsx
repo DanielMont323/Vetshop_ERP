@@ -36,8 +36,8 @@ export default function LotesProducto({ producto, alCerrar, alCambiar }) {
   const varias = new Set(lotes.map(l => l.sucursal.id)).size > 1;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-10" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-10" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-4xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-lg font-semibold">
             {producto.nombre} <span className="text-sm font-mono text-slate-500">{producto.sku}</span>
@@ -54,7 +54,8 @@ export default function LotesProducto({ producto, alCerrar, alCambiar }) {
 
         <section>
           <h3 className="text-sm font-semibold mb-2">Lotes en orden de salida (primero el que caduca antes)</h3>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
             <thead className="bg-slate-100 text-left">
               <tr>
                 {varias && <th className="px-3 py-2">Sucursal</th>}
@@ -85,7 +86,8 @@ export default function LotesProducto({ producto, alCerrar, alCambiar }) {
                 <tr><td colSpan={6} className="px-3 py-4 text-center text-slate-500">Sin existencia.</td></tr>
               )}
             </tbody>
-          </table>
+            </table>
+          </div>
         </section>
 
         {ajustando && (
@@ -104,7 +106,8 @@ export default function LotesProducto({ producto, alCerrar, alCambiar }) {
 
         <section>
           <h3 className="text-sm font-semibold mb-2">Últimos movimientos</h3>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
             <thead className="bg-slate-100 text-left">
               <tr>
                 <th className="px-3 py-2">Fecha</th>
@@ -134,7 +137,8 @@ export default function LotesProducto({ producto, alCerrar, alCambiar }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         </section>
       </div>
     </div>

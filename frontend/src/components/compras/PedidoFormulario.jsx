@@ -54,8 +54,8 @@ export default function PedidoFormulario({ pedido, alCerrar, alGuardar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
-      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
+      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{pedido?.id ? `Pedido ${pedido.folio}` : 'Nuevo pedido a proveedor'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -67,7 +67,8 @@ export default function PedidoFormulario({ pedido, alCerrar, alGuardar }) {
               {proveedores.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
             </select></label>
           <BuscadorProducto alElegir={agregar} placeholder="Agregar producto al pedido" />
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
             <thead className="bg-slate-100 text-left"><tr><th className="px-2 py-2">Producto</th><th className="px-2 py-2 w-28 text-right">Cantidad</th><th className="px-2 py-2 w-32 text-right">Costo est. (sin IVA)</th><th className="w-8" /></tr></thead>
             <tbody>
               {filas.length === 0 && <tr><td colSpan={4} className="px-2 py-4 text-center text-slate-500">Busca productos para agregarlos.</td></tr>}
@@ -80,7 +81,8 @@ export default function PedidoFormulario({ pedido, alCerrar, alGuardar }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
           <label className="block text-sm"><span className="font-medium">Notas para el proveedor</span>
             <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" value={notas} onChange={e => setNotas(e.target.value)} maxLength={500} placeholder="Ej. entregar por la mañana" /></label>
         </fieldset>

@@ -63,8 +63,8 @@ export default function RecetaFormulario({ receta, alCerrar, alGuardar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{receta ? `Receta R-${receta.folio}` : 'Nueva receta'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -80,7 +80,7 @@ export default function RecetaFormulario({ receta, alCerrar, alGuardar }) {
             <input className={campo} value={f.propietario} onChange={e => cambiar('propietario', e.target.value)} required maxLength={120} /></label>
           <label className="block"><span className="text-sm font-medium">Teléfono</span>
             <input className={campo} value={f.telefono} onChange={e => cambiar('telefono', e.target.value)} maxLength={20} /></label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label className="block"><span className="text-sm font-medium">Paciente</span>
               <input className={campo} value={f.paciente} onChange={e => cambiar('paciente', e.target.value)} required maxLength={80} /></label>
             <label className="block"><span className="text-sm font-medium">Especie</span>

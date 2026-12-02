@@ -61,8 +61,8 @@ export default function TraspasoNuevo({ alCerrar, alEnviar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Nuevo traspaso desde {origen?.nombre || 'la sucursal activa'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>

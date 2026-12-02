@@ -88,10 +88,10 @@ function TablaCartera({ cartera, elegido, alElegir }) {
         <thead className="bg-slate-100 text-left">
           <tr>
             <th className="px-3 py-2">Cliente</th>
-            <th className="px-3 py-2 text-right">Límite</th>
+            <th className="hidden sm:table-cell px-3 py-2 text-right">Límite</th>
             <th className="px-3 py-2 text-right">Saldo</th>
             {TRAMOS.map(([k, n]) => <th key={k} className="px-3 py-2 text-right">{n}</th>)}
-            <th className="px-3 py-2 text-right">Disponible</th>
+            <th className="hidden sm:table-cell px-3 py-2 text-right">Disponible</th>
             <th className="px-3 py-2">Vence primero</th>
           </tr>
         </thead>
@@ -100,12 +100,12 @@ function TablaCartera({ cartera, elegido, alElegir }) {
           {cartera.datos.map(f => (
             <tr key={f.cliente.id} onClick={() => alElegir(f.cliente.id)} className={`border-t border-slate-100 cursor-pointer hover:bg-emerald-50 ${elegido === f.cliente.id ? 'bg-emerald-50' : ''}`}>
               <td className="px-3 py-2">{f.cliente.nombre}{!f.credito.activo && <span className="text-xs text-slate-500"> (sin crédito activo)</span>}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.credito.limite)}</td>
+              <td className="hidden sm:table-cell px-3 py-2 text-right tabular-nums">{formatearDinero(f.credito.limite)}</td>
               <td className="px-3 py-2 text-right tabular-nums font-medium">{formatearDinero(f.saldo)}</td>
               {TRAMOS.map(([k]) => (
                 <td key={k} className={`px-3 py-2 text-right tabular-nums ${k !== 'corriente' && f[k] > 0 ? 'text-red-700 font-medium' : ''}`}>{f[k] ? formatearDinero(f[k]) : '—'}</td>
               ))}
-              <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.disponible)}</td>
+              <td className="hidden sm:table-cell px-3 py-2 text-right tabular-nums">{formatearDinero(f.disponible)}</td>
               <td className="px-3 py-2">{f.vencimientoMasAntiguo ? formatearFecha(f.vencimientoMasAntiguo) : '—'}</td>
             </tr>
           ))}
@@ -114,10 +114,10 @@ function TablaCartera({ cartera, elegido, alElegir }) {
           <tfoot className="bg-slate-50 font-semibold">
             <tr className="border-t border-slate-200">
               <td className="px-3 py-2">Total</td>
-              <td />
+              <td className="hidden sm:table-cell" />
               <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(t.saldo)}</td>
               {TRAMOS.map(([k]) => <td key={k} className="px-3 py-2 text-right tabular-nums">{formatearDinero(t[k])}</td>)}
-              <td colSpan={2} />
+              <td className="hidden sm:table-cell" /><td />
             </tr>
           </tfoot>
         )}

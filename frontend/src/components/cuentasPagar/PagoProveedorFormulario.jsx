@@ -43,8 +43,8 @@ export default function PagoProveedorFormulario({ proveedor, cuentas, alCerrar, 
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-lg p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Pago a {proveedor.nombre}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -58,7 +58,7 @@ export default function PagoProveedorFormulario({ proveedor, cuentas, alCerrar, 
             </li>
           ))}
         </ul>
-        <fieldset disabled={enviando} className="grid grid-cols-2 gap-3">
+        <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block text-sm"><span className="font-medium">Monto</span>
             <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-right tabular-nums" inputMode="decimal" value={monto} onChange={e => setMonto(e.target.value)} /></label>
           <label className="block text-sm"><span className="font-medium">Fecha del pago</span>
@@ -71,7 +71,7 @@ export default function PagoProveedorFormulario({ proveedor, cuentas, alCerrar, 
             </select></label>
           <label className="block text-sm"><span className="font-medium">Referencia</span>
             <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder={metodo === 'cheque' ? 'Número de cheque' : 'Folio o rastreo'} value={referencia} onChange={e => setReferencia(e.target.value)} maxLength={60} /></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">Nota (opcional)</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Nota (opcional)</span>
             <input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" value={nota} onChange={e => setNota(e.target.value)} maxLength={300} /></label>
         </fieldset>
         {metodo === 'efectivo' && <p className="text-xs text-slate-500">Si el efectivo sale de una caja, regístralo también como retiro en el turno.</p>}

@@ -116,8 +116,8 @@ function NuevaPromocion({ alCerrar, alGuardar }) {
 
   const tiendas = usuario.sucursales.filter(s => s.tipo !== 'almacen');
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Nueva promoción</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -147,7 +147,7 @@ function NuevaPromocion({ alCerrar, alGuardar }) {
               <input className={campo} value={f.lote} onChange={e => cambiar('lote', e.target.value)} maxLength={40} placeholder="Como viene en la etiqueta" />
               <span className="text-xs text-slate-500">La caja vende primero ese lote y aplica el precio mientras alcance su existencia.</span></label>
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block text-sm"><span className="font-medium">Tipo</span>
               <select className={campo} value={f.tipo} onChange={e => cambiar('tipo', e.target.value)} disabled={f.alcance === 'categoria'}>
                 <option value="porcentaje">% de descuento</option>
