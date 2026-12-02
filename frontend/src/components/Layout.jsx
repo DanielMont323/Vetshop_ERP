@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
 import { ArrowLeftRight, BadgePercent, BarChart3, Bell, BookUser, ClipboardList, HandCoins, Landmark, Receipt, Thermometer, Settings, Boxes, Calculator, FileText, KeyRound, LogOut, Package, PawPrint, ReceiptText, ShoppingCart, Store, Tags, Truck, Users } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -90,7 +91,9 @@ export default function Layout() {
         </div>
       </header>
       <main className="max-w-6xl mx-auto p-4">
-        <Outlet />
+        <Suspense fallback={<p className="text-slate-500">Cargando…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

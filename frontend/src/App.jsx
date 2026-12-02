@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -6,32 +7,34 @@ import Layout from './components/Layout';
 import Protegida from './components/Protegida';
 import Login from './pages/Login';
 import CambiarPassword, { MiPin } from './pages/CambiarPassword';
-import Administracion from './pages/Administracion';
-import Productos from './pages/Productos';
-import ListasPrecios from './pages/ListasPrecios';
-import Existencias from './pages/Existencias';
-import Compras from './pages/Compras';
-import Proveedores from './pages/Proveedores';
-import Caja from './pages/Caja';
-import VentasDia from './pages/VentasDia';
-import Recetas from './pages/Recetas';
-import Corte from './pages/Corte';
-import Traspasos from './pages/Traspasos';
-import Dashboard from './pages/Dashboard';
-import Reportes from './pages/Reportes';
-import Cobranza from './pages/Cobranza';
-import CuentasPorPagar from './pages/CuentasPorPagar';
-import Conteos from './pages/Conteos';
-import CadenaFrio from './pages/CadenaFrio';
-import ComprasSugeridas from './pages/ComprasSugeridas';
-import Metas from './pages/Metas';
-import Facturas from './pages/Facturas';
-import Autofactura from './pages/Autofactura';
-import Directorio from './pages/Directorio';
-import Promociones from './pages/Promociones';
-import Recordatorios from './pages/Recordatorios';
-import Pedidos from './pages/Pedidos';
+const Administracion = lazy(() => import('./pages/Administracion'));
+const Productos = lazy(() => import('./pages/Productos'));
+const ListasPrecios = lazy(() => import('./pages/ListasPrecios'));
+const Existencias = lazy(() => import('./pages/Existencias'));
+const Compras = lazy(() => import('./pages/Compras'));
+const Proveedores = lazy(() => import('./pages/Proveedores'));
+const Caja = lazy(() => import('./pages/Caja'));
+const VentasDia = lazy(() => import('./pages/VentasDia'));
+const Recetas = lazy(() => import('./pages/Recetas'));
+const Corte = lazy(() => import('./pages/Corte'));
+const Traspasos = lazy(() => import('./pages/Traspasos'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Reportes = lazy(() => import('./pages/Reportes'));
+const Cobranza = lazy(() => import('./pages/Cobranza'));
+const CuentasPorPagar = lazy(() => import('./pages/CuentasPorPagar'));
+const Conteos = lazy(() => import('./pages/Conteos'));
+const CadenaFrio = lazy(() => import('./pages/CadenaFrio'));
+const ComprasSugeridas = lazy(() => import('./pages/ComprasSugeridas'));
+const Metas = lazy(() => import('./pages/Metas'));
+const Facturas = lazy(() => import('./pages/Facturas'));
+const Autofactura = lazy(() => import('./pages/Autofactura'));
+const Directorio = lazy(() => import('./pages/Directorio'));
+const Promociones = lazy(() => import('./pages/Promociones'));
+const Recordatorios = lazy(() => import('./pages/Recordatorios'));
+const Pedidos = lazy(() => import('./pages/Pedidos'));
 import MiAvance from './components/metas/MiAvance';
+
+// Cada pantalla se descarga hasta que se abre (la app inicial pesa menos y carga más rápido)
 
 function Inicio() {
   const { usuario, sucursalActiva, puede } = useAuth();
@@ -51,6 +54,7 @@ export default function App() {
     <AuthProvider>
       <DialogoProvider>
       <BrowserRouter>
+        <Suspense fallback={<p className="p-6 text-slate-500">Cargando…</p>}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/autofactura" element={<Autofactura />} />
@@ -83,6 +87,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
       <Toaster position="top-right" />
       </DialogoProvider>
