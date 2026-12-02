@@ -48,8 +48,8 @@ function Dialogo({ dialogo, alCerrar }) {
   const cancelar = () => alCerrar(esTexto ? null : false);
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="dialogo-mensaje" onKeyDown={e => e.key === 'Escape' && cancelar()}>
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="dialogo-mensaje" onKeyDown={e => e.key === 'Escape' && cancelar()}>
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <p id="dialogo-mensaje" className="text-slate-800">{dialogo.mensaje}</p>
         {esTexto && (
           <input

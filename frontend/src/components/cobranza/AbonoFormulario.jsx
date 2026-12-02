@@ -46,8 +46,8 @@ export default function AbonoFormulario({ estado, alCerrar, alRegistrar }) {
   if (resultado) return <AbonoResultado detalle={resultado.detalle} alCerrar={() => alRegistrar(resultado.abono)} />;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Abono de {estado.cliente.nombre}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>

@@ -60,8 +60,8 @@ export default function FichaCliente({ cliente, configLealtad, alCerrar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && !programando && alCerrar()}>
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && !programando && alCerrar()}>
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{cliente.nombre}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -112,7 +112,8 @@ export default function FichaCliente({ cliente, configLealtad, alCerrar }) {
             <h3 className="font-semibold flex items-center gap-2"><Star size={18} className="text-amber-500" aria-hidden="true" /> Lealtad</h3>
             <p className="text-sm">{lealtad.puntos} puntos ({formatearDinero(lealtad.puntos * configLealtad.valorPunto)}) · {lealtad.costales} costales premium en el ciclo actual</p>
             {lealtad.movimientos.length > 0 && (
-              <table className="w-full text-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
                 <tbody>
                   {lealtad.movimientos.slice(0, 10).map(m => (
                     <tr key={m.id} className="border-t border-slate-100">
@@ -123,7 +124,8 @@ export default function FichaCliente({ cliente, configLealtad, alCerrar }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+                </table>
+              </div>
             )}
           </section>
         )}

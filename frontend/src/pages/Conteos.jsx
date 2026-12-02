@@ -98,12 +98,12 @@ function IniciarConteo({ alCerrar, alIniciar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={iniciar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={iniciar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <h2 className="text-lg font-semibold">Iniciar conteo físico</h2>
         <fieldset disabled={enviando} className="space-y-3">
           <legend className="text-sm font-medium">¿Qué se cuenta? (sin marcar = todo el inventario)</legend>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {Object.entries(NOMBRES_CATEGORIA).map(([k, n]) => (
               <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={categorias.includes(k)} onChange={() => alternar(k)} /> {n}</label>
             ))}

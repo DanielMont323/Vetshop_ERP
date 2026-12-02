@@ -249,7 +249,7 @@ export default function Caja() {
   }, [panel, listo, lineas.length, eligiendoReceta, turnoAbierto]);
 
   return (
-    <section className="grid lg:grid-cols-[1fr_20rem] gap-4 min-h-[calc(100vh-7rem)]">
+    <section className="grid lg:grid-cols-[1fr_20rem] gap-4 lg:min-h-[calc(100vh-7rem)]">
       <div className="bg-white rounded-xl shadow flex flex-col overflow-hidden">
         <div className="p-3 border-b border-slate-100 flex flex-wrap gap-3 items-center">
           <div className="flex-1 min-w-64"><BuscadorProducto alElegir={agregar} idEntrada="buscador-caja" autoFocus placeholder="Escanea o busca (F2)" /></div>

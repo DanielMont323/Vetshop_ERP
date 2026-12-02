@@ -73,8 +73,8 @@ export default function Autofactura() {
         ) : (
           <form onSubmit={enviar} className="space-y-3">
             <p className="text-sm text-slate-600">Factura tu compra dentro del mismo mes. Los datos del ticket vienen impresos en él.</p>
-            <fieldset disabled={enviando} className="grid grid-cols-2 gap-3">
-              <label className="col-span-2 block text-sm"><span className="font-medium">Sucursal</span>
+            <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="sm:col-span-2 block text-sm"><span className="font-medium">Sucursal</span>
                 <select className={campo} value={f.sucursal} onChange={e => cambiar('sucursal', e.target.value)} required>
                   <option value="">Elige…</option>
                   {sucursales.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
@@ -87,9 +87,9 @@ export default function Autofactura() {
                 <input className={campo} value={f.rfc} onChange={e => cambiar('rfc', e.target.value.toUpperCase())} maxLength={13} required /></label>
               <label className="block text-sm"><span className="font-medium">Código postal fiscal</span>
                 <input className={campo} inputMode="numeric" value={f.codigoPostal} onChange={e => cambiar('codigoPostal', e.target.value.replace(/\D/g, '').slice(0, 5))} required /></label>
-              <label className="col-span-2 block text-sm"><span className="font-medium">Nombre o razón social (como en tu constancia)</span>
+              <label className="sm:col-span-2 block text-sm"><span className="font-medium">Nombre o razón social (como en tu constancia)</span>
                 <input className={campo} value={f.razonSocial} onChange={e => cambiar('razonSocial', e.target.value)} maxLength={254} required /></label>
-              <label className="col-span-2 block text-sm"><span className="font-medium">Régimen fiscal</span>
+              <label className="sm:col-span-2 block text-sm"><span className="font-medium">Régimen fiscal</span>
                 <select className={campo} value={f.regimen} onChange={e => cambiar('regimen', e.target.value)} required>
                   <option value="">Elige…</option>
                   {Object.entries(REGIMENES).filter(([k]) => k !== '616').map(([k, n]) => <option key={k} value={k}>{k} · {n}</option>)}

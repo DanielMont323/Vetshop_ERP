@@ -95,7 +95,7 @@ export default function MarcasNotas() {
               <input className={campo} value={form[k].nombre} onChange={e => cambiar(k, 'nombre', e.target.value)} maxLength={80} required /></label>
             <label className="block text-sm"><span className="font-medium">Lema</span>
               <input className={campo} value={form[k].lema} onChange={e => cambiar(k, 'lema', e.target.value)} maxLength={120} /></label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block text-sm"><span className="font-medium">RFC</span>
                 <input className={campo} value={form[k].rfc} onChange={e => cambiar(k, 'rfc', e.target.value.toUpperCase())} maxLength={13} /></label>
               <label className="block text-sm"><span className="font-medium">Teléfono</span>

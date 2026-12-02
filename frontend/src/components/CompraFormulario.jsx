@@ -120,8 +120,8 @@ export default function CompraFormulario({ compra, alCerrar, alGuardar }) {
   const estado = compra ? NOMBRES_ESTADO_COMPRA[compra.estado] : NOMBRES_ESTADO_COMPRA.borrador;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-10" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-6xl max-h-[92vh] overflow-y-auto p-6 space-y-5">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-10" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-6xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold flex items-center gap-3">
             {compra?.id ? `Factura ${compra.folioFactura}` : 'Nueva recepción'}

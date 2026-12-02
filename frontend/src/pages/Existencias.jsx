@@ -75,7 +75,7 @@ export default function Existencias() {
               <th className="px-3 py-2">Producto</th>
               {varias && <th className="px-3 py-2">Sucursal</th>}
               <th className="px-3 py-2 text-right">Existencia</th>
-              <th className="px-3 py-2 text-right">Mínimo</th>
+              <th className="hidden sm:table-cell px-3 py-2 text-right">Mínimo</th>
               <th className="px-3 py-2">Próxima caducidad</th>
               <th className="px-3 py-2">Alertas</th>
             </tr>
@@ -92,7 +92,7 @@ export default function Existencias() {
                 </td>
                 {varias && <td className="px-3 py-2">{f.sucursal.nombre}</td>}
                 <td className="px-3 py-2 text-right tabular-nums font-medium">{formatearCantidad(f.existencia, f.producto.unidad)}</td>
-                <td className="px-3 py-2 text-right tabular-nums text-slate-500">{f.minimo ? formatearCantidad(f.minimo, f.producto.unidad) : '—'}</td>
+                <td className="hidden sm:table-cell px-3 py-2 text-right tabular-nums text-slate-500">{f.minimo ? formatearCantidad(f.minimo, f.producto.unidad) : '—'}</td>
                 <td className="px-3 py-2">{formatearFecha(f.proximaCaducidad)}</td>
                 <td className="px-3 py-2">
                   <span className="flex flex-wrap gap-1">

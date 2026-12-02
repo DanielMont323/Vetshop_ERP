@@ -93,8 +93,8 @@ export default function ProductoFormulario({ producto, alCerrar, alGuardar }) {
   const porUnidad = f.unidad === 'kg' ? 'por kg' : 'por pieza';
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-10" role="dialog" aria-modal="true">
-      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-10" role="dialog" aria-modal="true">
+      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{producto ? producto.nombre : 'Nuevo producto'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500 hover:text-slate-800">

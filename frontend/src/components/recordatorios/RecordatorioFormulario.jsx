@@ -53,13 +53,13 @@ export default function RecordatorioFormulario({ cliente, inicial = {}, alCerrar
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-30" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-30" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Recordatorio para {cliente.nombre}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
         </div>
-        <fieldset disabled={enviando} className="grid grid-cols-2 gap-3">
+        <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block text-sm"><span className="font-medium">Tipo</span>
             <select className={campo} value={f.tipo} onChange={e => cambiarTipo(e.target.value)}>
               {Object.entries(TIPOS_RECORDATORIO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -69,14 +69,14 @@ export default function RecordatorioFormulario({ cliente, inicial = {}, alCerrar
               <option value="">{mascotas.length ? '(ninguna)' : 'Sin mascotas registradas'}</option>
               {mascotas.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}
             </select></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">¿Qué hay que recordar?</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">¿Qué hay que recordar?</span>
             <input className={campo} value={f.descripcion} onChange={e => setF({ ...f, descripcion: e.target.value })} maxLength={150}
               placeholder={f.tipo === 'cita' ? 'Ej. Estética en Patitas, consulta en su veterinario' : 'Ej. Croqueta adulto 20 kg'} autoFocus /></label>
           <label className="block text-sm"><span className="font-medium">Fecha</span>
             <input type="date" className={campo} value={f.fecha} min={hoyLocal()} onChange={e => setF({ ...f, fecha: e.target.value })} /></label>
           <label className="block text-sm"><span className="font-medium">Avisar días antes</span>
             <input className={campo} inputMode="numeric" value={f.diasAntes} onChange={e => setF({ ...f, diasAntes: e.target.value.replace(/\D/g, '').slice(0, 2) })} /></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">Se repite</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Se repite</span>
             <select className={campo} value={f.repetir} onChange={e => setF({ ...f, repetir: e.target.value })}>
               <option value="">No se repite</option>
               {[['15', 'Cada 15 días'], ['30', 'Cada 30 días'], ['45', 'Cada 45 días'], ['60', 'Cada 2 meses'], ['90', 'Cada 3 meses'], ['180', 'Cada 6 meses'], ['365', 'Cada año']].map(([v, t]) => <option key={v} value={v}>{t}</option>)}

@@ -51,8 +51,8 @@ export default function NuevaFactura({ alCerrar, alEmitir }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={emitir} className="bg-white rounded-xl shadow-lg w-full max-w-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={emitir} className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Facturar a cliente</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -77,7 +77,7 @@ export default function NuevaFactura({ alCerrar, alEmitir }) {
           <p className="font-medium text-sm mr-auto">Ventas sin facturar (últimos 30 días)</p>
           <input className="w-40 rounded-lg border border-slate-300 px-2 py-1 text-sm" placeholder="Buscar folio V-…" value={folio} onChange={e => setFolio(e.target.value)} />
         </div>
-        <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+        <div className="max-h-64 overflow-auto rounded-lg border border-slate-200">
           <table className="w-full text-sm">
             <tbody>
               {ordenadas.length === 0 && <tr><td className="px-3 py-3 text-slate-500">No hay ventas por facturar.</td></tr>}

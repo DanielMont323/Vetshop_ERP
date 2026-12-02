@@ -64,8 +64,8 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold flex items-center gap-3">
             Traspaso T-{t.folio}: {t.origen.nombre} → {t.destino.nombre}
@@ -80,7 +80,8 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
         </p>
 
         <form onSubmit={recibir}>
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
             <thead className="bg-slate-100 text-left">
               <tr><th className="px-2 py-2">Producto</th><th className="px-2 py-2">Lote</th><th className="px-2 py-2">Caducidad</th><th className="px-2 py-2 text-right">Enviado</th><th className="px-2 py-2 text-right">Recibido</th></tr>
             </thead>
@@ -102,7 +103,8 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
                 </tr>
               )))}
             </tbody>
-          </table>
+            </table>
+          </div>
           {t.estado === 'en_transito' && soyDestino && (
             <div className="mt-3 flex gap-2">
               <input className="flex-1 rounded border border-slate-300 px-2 py-1.5" placeholder="Observaciones de la recepción" value={obs} onChange={e => setObs(e.target.value)} maxLength={500} />

@@ -23,17 +23,17 @@ function TablaMargen({ titulo, filas, nombre, encabezado }) {
       <table className="w-full text-sm mt-2">
         <thead className="bg-slate-100 text-left">
           <tr>
-            <th className="px-3 py-2">{encabezado}</th><th className="px-3 py-2 text-right">Ventas</th><th className="px-3 py-2 text-right">Total</th>
-            <th className="px-3 py-2 text-right">Costo</th><th className="px-3 py-2 text-right">Margen</th><th className="px-3 py-2 text-right">%</th>
+            <th className="px-3 py-2">{encabezado}</th><th className="hidden sm:table-cell px-3 py-2 text-right">Ventas</th><th className="px-3 py-2 text-right">Total</th>
+            <th className="hidden sm:table-cell px-3 py-2 text-right">Costo</th><th className="px-3 py-2 text-right">Margen</th><th className="px-3 py-2 text-right">%</th>
           </tr>
         </thead>
         <tbody>
           {filas.map((f, i) => (
             <tr key={i} className="border-t border-slate-100">
               <td className="px-3 py-2">{nombre(f)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{f.ventas}</td>
+              <td className="hidden sm:table-cell px-3 py-2 text-right tabular-nums">{f.ventas}</td>
               <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.total)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.costo)}</td>
+              <td className="hidden sm:table-cell px-3 py-2 text-right tabular-nums">{formatearDinero(f.costo)}</td>
               <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.margen)}</td>
               <td className="px-3 py-2 text-right tabular-nums">{f.base > 0 ? `${f.margenPorcentaje}` : '—'}</td>
             </tr>

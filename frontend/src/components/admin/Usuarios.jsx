@@ -112,8 +112,8 @@ function FormularioUsuario({ usuario, sucursales, alCerrar, alGuardar }) {
   const alternar = id => setF(x => ({ ...x, sucursales: x.sucursales.includes(id) ? x.sucursales.filter(s => s !== id) : [...x.sucursales, id] }));
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-lg p-6 space-y-3">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={guardar} className="bg-white rounded-xl shadow-lg w-full max-w-lg max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{usuario ? `Editar ${usuario.nombre}` : 'Nuevo usuario'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -122,7 +122,7 @@ function FormularioUsuario({ usuario, sucursales, alCerrar, alGuardar }) {
           <label className="block text-sm"><span className="font-medium">Nombre</span>
             <input className={campo} value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} required maxLength={80} /></label>
           {!usuario && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block text-sm"><span className="font-medium">Usuario (para entrar)</span>
                 <input className={campo} value={f.usuario} onChange={e => setF({ ...f, usuario: e.target.value.toLowerCase() })} required pattern="[a-z0-9._\-]{3,30}" title="3 a 30 letras, números, punto o guion" /></label>
               <label className="block text-sm"><span className="font-medium">Contraseña inicial</span>

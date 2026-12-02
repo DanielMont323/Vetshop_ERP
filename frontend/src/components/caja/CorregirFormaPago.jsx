@@ -39,8 +39,8 @@ export default function CorregirFormaPago({ venta, alCerrar, alGuardar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Corregir forma de pago · {venta.serie}-{venta.folio}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
@@ -54,8 +54,8 @@ export default function CorregirFormaPago({ venta, alCerrar, alGuardar }) {
             </label>
           ))}
           <input className="w-full rounded border border-slate-300 px-2 py-1" placeholder="Motivo de la corrección" aria-label="Motivo de la corrección" value={motivo} onChange={e => setMotivo(e.target.value)} required minLength={3} maxLength={300} />
-          <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-2 gap-2">
-            <p className="col-span-2 text-sm text-amber-900">Autorización del dueño</p>
+          <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <p className="sm:col-span-2 text-sm text-amber-900">Autorización del dueño</p>
             <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
             <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
           </div>

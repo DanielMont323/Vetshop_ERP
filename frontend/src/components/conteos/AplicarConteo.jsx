@@ -27,8 +27,8 @@ export default function AplicarConteo({ conteo, alCerrar, alAplicar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <h2 className="text-lg font-semibold">Aplicar conteo {conteo.folio}</h2>
         <ul className="text-sm space-y-1">
           <li>{r.conDiferencia} lote(s) con diferencia</li>
@@ -41,7 +41,7 @@ export default function AplicarConteo({ conteo, alCerrar, alAplicar }) {
           </label>
         )}
         <p className="text-sm text-slate-600">Se registrará una salida o entrada por cada lote con diferencia (motivo «Conteo físico»). No se puede deshacer.</p>
-        <fieldset disabled={enviando} className="grid grid-cols-2 gap-2">
+        <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
           <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
         </fieldset>

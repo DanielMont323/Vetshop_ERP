@@ -35,26 +35,26 @@ export default function ClienteContacto({ cliente, alCerrar, alGuardar }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
-      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md p-6 space-y-4">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true" onKeyDown={e => e.key === 'Escape' && alCerrar()}>
+      <form onSubmit={enviar} className="bg-white rounded-xl shadow-lg w-full max-w-md max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{cliente ? cliente.nombre : 'Nuevo cliente'}</h2>
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
         </div>
-        <fieldset disabled={enviando} className="grid grid-cols-2 gap-3">
+        <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {!cliente && (
-            <label className="col-span-2 block text-sm"><span className="font-medium">Nombre</span>
+            <label className="sm:col-span-2 block text-sm"><span className="font-medium">Nombre</span>
               <input className={campo} value={f.nombre} onChange={e => cambiar('nombre', e.target.value)} required maxLength={120} autoFocus /></label>
           )}
           <label className="block text-sm"><span className="font-medium">Teléfono</span>
             <input className={campo} value={f.telefono} onChange={e => cambiar('telefono', e.target.value)} maxLength={20} autoFocus={Boolean(cliente)} /></label>
           <label className="block text-sm"><span className="font-medium">WhatsApp (10 dígitos)</span>
             <input className={campo} inputMode="numeric" value={f.whatsapp} onChange={e => cambiar('whatsapp', e.target.value.replace(/\D/g, '').slice(0, 10))} /></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">Dirección</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Dirección</span>
             <input className={campo} value={f.direccion} onChange={e => cambiar('direccion', e.target.value)} maxLength={300} placeholder="Calle, número, colonia" /></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">Correo</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Correo</span>
             <input type="email" className={campo} value={f.email} onChange={e => cambiar('email', e.target.value)} /></label>
-          <label className="col-span-2 block text-sm"><span className="font-medium">Notas</span>
+          <label className="sm:col-span-2 block text-sm"><span className="font-medium">Notas</span>
             <input className={campo} value={f.notas} onChange={e => cambiar('notas', e.target.value)} maxLength={500} placeholder="Mascotas, preferencias…" /></label>
         </fieldset>
         {errorWa && <p role="alert" className="text-sm text-red-700">{errorWa}</p>}

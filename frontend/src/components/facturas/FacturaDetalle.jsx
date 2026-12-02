@@ -51,8 +51,8 @@ export default function FacturaDetalle({ id, alCerrar, alCambiar, alAbrir }) {
   const ver = () => imprimirDocumento(() => facturasAPI.representacion(f.id), `${f.folioCompleto}.pdf`).catch(e => toast.error(mensajeDeError(e, 'No se pudo abrir')));
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-4 z-20" role="dialog" aria-modal="true">
-      <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-slate-900/40 grid place-items-center p-2 sm:p-4 z-20" role="dialog" aria-modal="true">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">{TIPOS_CFDI[f.tipo]} {f.folioCompleto} · {ESTADOS_FACTURA[f.estado]}</h2>
@@ -77,12 +77,14 @@ export default function FacturaDetalle({ id, alCerrar, alCambiar, alAbrir }) {
         </dl>
 
         {f.tipo !== 'P' && f.conceptos.length > 0 && f.conceptos.length <= 50 && (
-          <table className="w-full text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
             <thead className="bg-slate-50 text-left"><tr><th className="px-2 py-1">Clave</th><th className="px-2 py-1">Descripción</th><th className="px-2 py-1 text-right">Cantidad</th><th className="px-2 py-1 text-right">Importe</th><th className="px-2 py-1 text-right">IVA</th></tr></thead>
             <tbody>{f.conceptos.map((c, i) => (
               <tr key={i} className="border-t border-slate-100"><td className="px-2 py-1 font-mono">{c.claveSat}/{c.claveUnidad}</td><td className="px-2 py-1">{c.descripcion}{c.noIdentificacion && ` (${c.noIdentificacion})`}</td><td className="px-2 py-1 text-right">{c.cantidad}</td><td className="px-2 py-1 text-right tabular-nums">{formatearDinero(c.importe)}</td><td className="px-2 py-1 text-right tabular-nums">{formatearDinero(c.iva)}</td></tr>
             ))}</tbody>
-          </table>
+            </table>
+          </div>
         )}
 
         {f.uuid && (
@@ -164,7 +166,7 @@ function ComplementoPago({ factura, alCerrar, alEmitir }) {
   );
   return (
     <Caja titulo={`Complemento de pago (saldo ${formatearDinero(factura.saldo)})`} textoBoton="Timbrar complemento" enviando={enviando} alCerrar={alCerrar} alEnviar={async e => { const r = await enviar(e); if (r) alEmitir(r); }}>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <input className={campo} inputMode="decimal" placeholder="Monto pagado" aria-label="Monto pagado" value={monto} onChange={e => setMonto(e.target.value)} required />
         <select className={campo} aria-label="Forma de pago" value={forma} onChange={e => setForma(e.target.value)}>
           {Object.entries(FORMAS_PAGO).filter(([k]) => k !== '99').map(([k, n]) => <option key={k} value={k}>{n}</option>)}
@@ -191,7 +193,7 @@ function Cancelar({ factura, alCerrar, alCancelar }) {
       </select>
       {motivo === '01' && <input className={campo} placeholder="UUID de la factura que la sustituye" value={sustitucion} onChange={e => setSustitucion(e.target.value)} required />}
       <p className="text-xs text-slate-500">Las ventas de esta factura quedan libres para volver a facturarse.</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <input className={campo} placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
         <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
       </div>
