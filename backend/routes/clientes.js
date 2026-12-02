@@ -1,6 +1,7 @@
 // Clientes (catálogo global). Consultar: catalogo:ver (la caja necesita elegirlos).
 // Crear/modificar, incluida la lista de precios: clientes:gestionar (dueño).
 const express = require('express');
+const Cliente = require('../models/Cliente');
 const lealtad = require('../services/lealtad');
 const { body, param, query } = require('express-validator');
 const { validar } = require('../middleware/validar');
@@ -45,9 +46,23 @@ function reglas(opcional) {
   ];
 }
 
-router.get('/', requirePermiso('catalogo:ver'), validar([query('q').optional().isString().trim().isLength({ max: 100 }), query('activo').optional().isBoolean().toBoolean()]), async (req, res) => {
-  res.json({ ok: true, datos: await clientes.listar(req.datos) });
-});
+router.get(
+  '/',
+  requirePermiso('catalogo:ver'),
+  validar([
+    query('q').optional().isString().trim().isLength({ max: 100 }),
+    query('activo').optional().isBoolean().toBoolean(),
+    query('tipo').optional().isIn(['negocio', ...Cliente.TIPOS]).withMessage('Tipo de cliente inválido'),
+    query('lealtad').optional().isBoolean().toBoolean(),
+    query('conRfc').optional().isBoolean().toBoolean(),
+    query('sinGeneral').optional().isBoolean().toBoolean(),
+    query('pagina').optional().isInt({ min: 1 }).toInt(),
+    query('limite').optional().isInt({ min: 1, max: 500 }).toInt()
+  ]),
+  async (req, res) => {
+    res.json({ ok: true, ...(await clientes.listar(req.datos)) });
+  }
+);
 
 // Alta rápida desde la caja (clientes:registrar): nombre y contacto; queda como público con lista de público
 router.post(

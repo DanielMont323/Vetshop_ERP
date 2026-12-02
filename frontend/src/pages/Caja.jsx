@@ -12,6 +12,7 @@ import PanelCobro from '../components/caja/PanelCobro';
 import VentasEspera from '../components/caja/VentasEspera';
 import GastoCaja from '../components/caja/GastoCaja';
 import ClienteContacto from '../components/clientes/ClienteContacto';
+import BuscadorCliente from '../components/caja/BuscadorCliente';
 import LealtadCliente, { participaEnLealtad } from '../components/caja/LealtadCliente';
 import RecordatorioFormulario from '../components/recordatorios/RecordatorioFormulario';
 import SelectorReceta from '../components/caja/SelectorReceta';
@@ -51,11 +52,17 @@ export default function Caja() {
     }).catch(() => setMotivos([]));
   }, []);
 
+  // «Público en general» va siempre primero; los demás se agregan conforme se buscan (BuscadorCliente)
   const cargarClientes = useCallback(() => {
-    clientesAPI.listar({ activo: true }).then(r => {
-      setClientes(r.data.datos);
-      setClienteId(id => id || r.data.datos[0]?.id || '');
+    clientesAPI.listar({ activo: true, limite: 1 }).then(r => {
+      const general = r.data.datos[0];
+      setClientes(cs => [general, ...cs.filter(c => !c.esPublicoGeneral)]);
+      setClienteId(id => id || general?.id || '');
     }).catch(e => toast.error(mensajeDeError(e, 'No se pudieron cargar los clientes')));
+  }, []);
+  const ponerCliente = useCallback(c => {
+    setClientes(cs => (cs.some(x => x.id === c.id) ? cs.map(x => (x.id === c.id ? c : x)) : [...cs, c]));
+    setClienteId(c.id);
   }, []);
   useEffect(cargarClientes, [cargarClientes]);
 
@@ -214,7 +221,9 @@ export default function Caja() {
         siguienteClave += 1;
         return { clave: siguienteClave, producto: productos[i], cantidad: baseATexto(p.cantidad, productos[i].unidad), descuento: p.descuentoPorcentaje ? String(p.descuentoPorcentaje / 100) : '', motivo: p.descuentoMotivo || '', receta: null };
       }));
-      setClienteId(espera.cliente || clientes[0]?.id || '');
+      const deEspera = espera.cliente && !clientes.some(c => c.id === espera.cliente) ? (await clientesAPI.obtener(espera.cliente)).data.datos : null;
+      if (deEspera) ponerCliente(deEspera);
+      else setClienteId(espera.cliente || clientes[0]?.id || '');
       setEsperaId(espera.id);
       setPanel(null);
     } catch (e) {
@@ -244,12 +253,10 @@ export default function Caja() {
       <div className="bg-white rounded-xl shadow flex flex-col overflow-hidden">
         <div className="p-3 border-b border-slate-100 flex flex-wrap gap-3 items-center">
           <div className="flex-1 min-w-64"><BuscadorProducto alElegir={agregar} idEntrada="buscador-caja" autoFocus placeholder="Escanea o busca (F2)" /></div>
-          <label className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-sm">
             Cliente
-            <select className="rounded-lg border border-slate-300 px-2 py-2" value={clienteId} onChange={e => setClienteId(e.target.value)}>
-              {clientes.map(c => <option key={c.id} value={c.id}>{c.nombre}{c.listaPrecios !== 'publico' ? ` (${c.listaPrecios})` : ''}</option>)}
-            </select>
-          </label>
+            <BuscadorCliente cliente={cliente} alElegir={ponerCliente} alQuitar={() => setClienteId(clientes[0]?.id || '')} />
+          </div>
           {puede('clientes:registrar') && (
             <button type="button" onClick={() => setPanel('cliente')} title="Registrar cliente nuevo" aria-label="Registrar cliente nuevo" className="rounded-lg border border-slate-300 p-2 hover:bg-slate-50"><UserPlus size={18} /></button>
           )}
@@ -334,8 +341,7 @@ export default function Caja() {
         <ClienteContacto
           alCerrar={() => setPanel(null)}
           alGuardar={nuevo => {
-            setClientes(cs => [...cs, nuevo]);
-            setClienteId(nuevo.id);
+            ponerCliente(nuevo);
             setPanel(null);
           }}
         />

@@ -173,6 +173,7 @@ export const configuracionAPI = {
 
 export const clientesAPI = {
   listar: params => api.get('/clientes', { params }),
+  obtener: id => api.get(`/clientes/${id}`),
   rapido: datos => api.post('/clientes/rapido', datos),
   contacto: (id, datos) => api.patch(`/clientes/${id}/contacto`, datos),
   lealtad: id => api.get(`/clientes/${id}/lealtad`),
