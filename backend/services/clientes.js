@@ -53,13 +53,30 @@ async function publicoGeneral(session) {
   return Cliente.findOne({ esPublicoGeneral: true }).session(session || null).lean();
 }
 
-async function listar({ q, activo } = {}) {
+const TIPOS_NEGOCIO = ['clinica', 'veterinaria', 'petshop', 'estetica'];
+
+/**
+ * Búsqueda de clientes con filtros y páginas.
+ *   q: nombre, RFC, teléfono, WhatsApp, dirección o notas (sin acentos ni mayúsculas)
+ *   tipo: 'publico' | 'negocio' (clínicas, veterinarias, petshops, estéticas) | un tipo exacto
+ *   lealtad: solo los que llevan costales o puntos;  conRfc: solo los que tienen RFC (para facturar)
+ *   sinGeneral: sin «Público en general» (directorio)
+ * Devuelve { datos, total, pagina, limite }. «Público en general» va primero (salvo con tipo negocio o lealtad).
+ */
+async function listar({ q, activo, tipo, lealtad, conRfc, sinGeneral, pagina = 1, limite = 100 } = {}) {
   await publicoGeneral();
   const filtro = activo === undefined ? {} : { activo };
+  if (tipo === 'negocio') filtro.tipo = { $in: TIPOS_NEGOCIO };
+  else if (tipo) filtro.tipo = tipo;
+  if (lealtad) filtro.$or = [{ 'lealtad.costales': { $gt: 0 } }, { 'lealtad.puntos': { $gt: 0 } }];
+  if (conRfc) filtro.rfc = { $type: 'string' };
+  if (sinGeneral) filtro.esPublicoGeneral = { $ne: true };
   const lista = await Cliente.find(filtro).collation({ locale: 'es', strength: 1 }).sort({ esPublicoGeneral: -1, nombre: 1 }).lean();
   const texto = normalizar(q || '');
-  const filtrados = texto ? lista.filter(c => normalizar(`${c.nombre} ${c.rfc || ''} ${c.telefono || ''} ${c.whatsapp || ''} ${c.direccion || ''}`).includes(texto)) : lista;
-  return filtrados.slice(0, 100).map(publico);
+  const buscable = c => normalizar([c.nombre, c.rfc, c.telefono, c.whatsapp, c.direccion, c.notas].filter(Boolean).join(' '));
+  const filtrados = texto ? lista.filter(c => buscable(c).includes(texto)) : lista;
+  const inicio = (pagina - 1) * limite;
+  return { datos: filtrados.slice(inicio, inicio + limite).map(publico), total: filtrados.length, pagina, limite };
 }
 
 async function obtener(id) {

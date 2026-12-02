@@ -17,7 +17,7 @@ export default function Clientes() {
 
   const cargar = useCallback(async () => {
     try {
-      setLista((await clientesAPI.listar({ q: q.trim() || undefined })).data.datos);
+      setLista((await clientesAPI.listar({ q: q.trim() || undefined, limite: 500 })).data.datos);
     } catch (e) {
       toast.error(mensajeDeError(e, 'No se pudieron cargar los clientes'));
     }

@@ -22,7 +22,7 @@ export default function Cobranza() {
       if (verCartera) {
         setCartera((await cobranzaAPI.cartera({ q: q.trim() || undefined })).data);
       } else {
-        const lista = (await clientesAPI.listar({ q: q.trim() || undefined, activo: true })).data.datos;
+        const lista = (await clientesAPI.listar({ q: q.trim() || undefined, activo: true, limite: 500 })).data.datos;
         setClientes(lista.filter(c => c.credito?.activo));
       }
     } catch (e) {

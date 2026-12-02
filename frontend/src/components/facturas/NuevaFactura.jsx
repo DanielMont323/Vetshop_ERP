@@ -18,7 +18,7 @@ export default function NuevaFactura({ alCerrar, alEmitir }) {
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    clientesAPI.listar({ activo: true }).then(r => setClientes(r.data.datos.filter(c => !c.esPublicoGeneral))).catch(() => {});
+    clientesAPI.listar({ activo: true, conRfc: true, limite: 500 }).then(r => setClientes(r.data.datos.filter(c => !c.esPublicoGeneral))).catch(() => {});
   }, []);
 
   useEffect(() => {
