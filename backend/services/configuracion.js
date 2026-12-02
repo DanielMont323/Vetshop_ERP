@@ -31,15 +31,30 @@ function validarLealtad(l) {
 }
 
 async function obtenerDoc(session) {
+  // Solo la primera vez se crea (antes cada lectura hacía una escritura)
+  const existente = await Configuracion.findOne({ clave: 'general' }).session(session || null);
+  if (existente) return existente;
   await Configuracion.updateOne({ clave: 'general' }, { $setOnInsert: { clave: 'general' } }, { upsert: true, session }).catch(error => {
     if (error.code !== 11000) throw error;
   });
   return Configuracion.findOne({ clave: 'general' }).session(session || null);
 }
 
+// La caja la lee en cada cotización y cobro: se guarda en memoria unos segundos. Al cambiarla se limpia aquí;
+// otras instancias del servidor (Vercel) la ven a más tardar en CACHE_MS.
+const CACHE_MS = 30000;
+let cache = null;
+
 async function obtener() {
-  return publica(await obtenerDoc());
+  if (cache && Date.now() - cache.fecha < CACHE_MS) return cache.valor;
+  const valor = publica(await obtenerDoc());
+  cache = { fecha: Date.now(), valor };
+  return valor;
 }
+
+const limpiarCache = () => {
+  cache = null;
+};
 
 async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {} }) {
   validarLealtad(lealtad);
@@ -60,8 +75,9 @@ async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {} }) {
     }
     const despues = publica(c.toObject());
     await auditoria.registrar({ usuario: actor._id, accion: 'configuracion.actualizar', entidad: 'Configuracion', entidadId: c._id, antes, despues }, session);
+    limpiarCache();
     return despues;
   });
 }
 
-module.exports = { obtener, actualizar };
+module.exports = { obtener, actualizar, limpiarCache };
