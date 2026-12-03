@@ -21,7 +21,7 @@ import { useDialogo } from '../contexts/DialogoContext';
 let siguienteClave = 0;
 const enfocar = id => setTimeout(() => document.getElementById(id)?.focus(), 0);
 
-// Pantalla de caja: lector de código de barras, F2 buscar, F12 cobrar.
+// Pantalla de caja: lector de código de barras, F2 buscar, F8 cobrar.
 export default function Caja() {
   const { pedirTexto } = useDialogo();
   const { sucursalActiva, usuario, puede } = useAuth();
@@ -237,7 +237,7 @@ export default function Caja() {
       if (e.key === 'F2') {
         e.preventDefault();
         enfocar('buscador-caja');
-      } else if (e.key === 'F12') {
+      } else if (e.key === 'F8') {
         e.preventDefault();
         if (listo) setPanel('cobro');
         else if (!turnoAbierto) toast.error('Abre tu turno de caja antes de cobrar');
@@ -294,7 +294,7 @@ export default function Caja() {
           <div className="flex justify-between items-baseline"><span className="text-lg">Total</span><span className="text-3xl font-bold tabular-nums">{formatearDinero(total)}</span></div>
           <p className="text-xs text-slate-500">Precios con IVA incluido.{esperaId && ' Venta recuperada de espera.'}</p>
           {participaEnLealtad(cliente, configLealtad) && total > 0 && <p className="text-sm text-amber-800">⭐ Con esta compra gana <strong>{puntosPorCompra(total, configLealtad)}</strong> puntos</p>}
-          <button type="button" disabled={!listo || !sucursalActiva} onClick={() => setPanel('cobro')} className="w-full rounded-lg bg-emerald-600 text-white text-lg font-semibold py-3 hover:bg-emerald-700 disabled:opacity-50">Cobrar (F12)</button>
+          <button type="button" disabled={!listo || !sucursalActiva} onClick={() => setPanel('cobro')} className="w-full rounded-lg bg-emerald-600 text-white text-lg font-semibold py-3 hover:bg-emerald-700 disabled:opacity-50">Cobrar (F8)</button>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={imprimir} onChange={e => setImprimir(e.target.checked)} /> Imprimir ticket al cobrar</label>
         </div>
 
