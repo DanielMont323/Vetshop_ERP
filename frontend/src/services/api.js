@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export const CLAVE_TOKEN = 'vetshop.token';
 export const CLAVE_SUCURSAL = 'vetshop.sucursal';
@@ -107,7 +107,9 @@ export const productosAPI = {
   obtener: id => api.get(`/productos/${id}`),
   porCodigo: codigo => api.get(`/productos/codigo/${encodeURIComponent(codigo)}`),
   crear: datos => api.post('/productos', datos),
-  actualizar: (id, datos) => api.patch(`/productos/${id}`, datos)
+  actualizar: (id, datos) => api.patch(`/productos/${id}`, datos),
+  subirFoto: (id, foto) => api.put(`/productos/${id}/foto`, foto, { headers: { 'Content-Type': foto.type || 'image/jpeg' }, timeout: 60000 }),
+  quitarFoto: id => api.delete(`/productos/${id}/foto`)
 };
 
 export const listasPreciosAPI = {

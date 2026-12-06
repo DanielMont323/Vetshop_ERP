@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Snowflake, FileText } from 'lucide-react';
+import FotoProducto from '../components/FotoProducto';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { mensajeDeError, productosAPI } from '../services/api';
@@ -94,6 +95,7 @@ export default function Productos() {
                 <td className="px-3 py-2 font-mono">{p.sku}</td>
                 <td className="px-3 py-2">
                   <span className="flex items-center gap-2">
+                    <FotoProducto producto={p} tamano="sm" />
                     {p.nombre}
                     {p.requiereReceta && <FileText size={14} className="text-amber-600" aria-label="Requiere receta" />}
                     {p.requiereRefrigeracion && <Snowflake size={14} className="text-sky-600" aria-label="Refrigeración" />}
@@ -128,7 +130,7 @@ export default function Productos() {
       </div>
 
       {abierto && (
-        <ProductoFormulario producto={abierto === 'nuevo' ? null : abierto} alCerrar={() => setAbierto(null)} alGuardar={alGuardar} />
+        <ProductoFormulario producto={abierto === 'nuevo' ? null : abierto} alCerrar={() => setAbierto(null)} alGuardar={alGuardar} alCambiarFoto={cargar} />
       )}
     </section>
   );

@@ -87,5 +87,21 @@ router.patch('/:id', gestionar, validar([id, ...reglasProducto(true)]), async (r
   res.json({ ok: true, datos: await productos.actualizar(productoId, cambios, req.user) });
 });
 
+// PUT /api/productos/:id/foto — cuerpo binario JPG o PNG (máx. 2 MB; la pantalla la reduce antes de subirla)
+router.put(
+  '/:id/foto',
+  gestionar,
+  express.raw({ type: productos.TIPOS_FOTO, limit: productos.TAMANO_MAXIMO_FOTO }),
+  validar([id]),
+  async (req, res) => {
+    const tipo = String(req.headers['content-type'] || '').split(';')[0].trim();
+    res.json({ ok: true, datos: await productos.subirFoto(req.datos.id, req.body, tipo, req.user) });
+  }
+);
+
+router.delete('/:id/foto', gestionar, validar([id]), async (req, res) => {
+  res.json({ ok: true, datos: await productos.quitarFoto(req.datos.id, req.user) });
+});
+
 
 module.exports = router;

@@ -73,7 +73,9 @@ const productoSchema = new mongoose.Schema(
     iva: { type: String, enum: { values: TIPOS_IVA, message: 'Tipo de IVA inválido' }, required: true },
     activo: { type: Boolean, default: true },
     minimos: { type: [minimoSchema], default: [] },
-    escalas: { type: [escalaSchema], default: [] }
+    escalas: { type: [escalaSchema], default: [] },
+    // Foto del producto (en el almacenamiento de archivos, no en Mongo). version cambia la URL al reemplazarla.
+    foto: { clave: String, tipo: String, version: Date }
   },
   { timestamps: true }
 );
