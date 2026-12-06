@@ -54,7 +54,7 @@ describe('nota de venta', () => {
     const r = await api(cajero, 'get', `/api/ventas/${v1.id}/nota`);
     expect(r.status).toBe(200);
     expect(r.headers['content-type']).toMatch(/html/);
-    expect(r.text).toContain('Por el presente pagaré');
+    expect(r.text).toContain('Por el presente PAGARÉ reconozco y me obligo a pagar incondicionalmente');
     expect(r.text).toContain('<h1>Vet Shop</h1>'); // cliente con negocio
     expect(r.text).toContain('size: letter');
     expect(r.text).toContain('CPA850101AB1');
@@ -63,7 +63,28 @@ describe('nota de venta', () => {
     expect(r.text).toContain('Collar &lt;b&gt;Pro&lt;/b&gt;');
     expect(r.text).toContain('<td>TOTAL</td><td>580.00</td>');
     expect(r.text).toContain('<td>IVA</td><td>80.00</td>');
+    // Venta a crédito: pagaré completo con lugar, beneficiario, vencimiento e importe con número y letra
+    expect(r.text).toContain('Tepic, Nayarit, a ');
+    expect(r.text).toContain('Bueno por $580.00');
+    expect(r.text).toContain('a la orden de Vet Shop, el día ');
+    expect(r.text).toContain('la cantidad de $580.00 (QUINIENTOS OCHENTA PESOS 00/100 M.N.)');
+    expect(r.text).toContain('Ley General de Títulos y Operaciones de Crédito');
+    expect(r.text).toContain('10% (diez por ciento) mensual');
   });
+});
+
+describe('importe con letra', () => {
+  const { importeConLetra: l } = require('../helpers/importeConLetra');
+  test.each([
+    [100, 'UN PESO 00/100 M.N.'],
+    [2150, 'VEINTIÚN PESOS 50/100 M.N.'],
+    [10000, 'CIEN PESOS 00/100 M.N.'],
+    [358410, 'TRES MIL QUINIENTOS OCHENTA Y CUATRO PESOS 10/100 M.N.'],
+    [115000, 'MIL CIENTO CINCUENTA PESOS 00/100 M.N.'],
+    [2100000, 'VEINTIÚN MIL PESOS 00/100 M.N.'],
+    [100000000, 'UN MILLÓN DE PESOS 00/100 M.N.'],
+    [123456789, 'UN MILLÓN DOSCIENTOS TREINTA Y CUATRO MIL QUINIENTOS SESENTA Y SIETE PESOS 89/100 M.N.']
+  ])('%i centavos → %s', (c, texto) => expect(l(c)).toBe(texto));
 });
 
 describe('abono de distribución', () => {

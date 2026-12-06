@@ -2,7 +2,8 @@
 //   encabezado con logo, nombre, lema, RFC y dirección de la marca; recuadros de Nota (folio) y Fecha;
 //   datos del cliente (nombre, RFC, dirección, C.P., teléfono); tabla Cant · Unidad · Descripción · Precio · Total ·
 //   IVA · Tasa (precios SIN IVA, IVA por renglón); Subt. sin descuento, Descuento, Total, Subtotal, IVA y TOTAL;
-//   pagaré con firma del cliente y logos de las marcas al pie.
+//   pagaré con firma del cliente y logos de las marcas al pie. En las ventas a crédito, el pagaré completo
+//   (texto de Carlos) con lugar, fecha, vencimiento y el importe a crédito con número y letra.
 // La marca es «Vet Shop» para clientes con negocio y «Huellitas Vetshop» para ventas de mostrador (services/marcas).
 // Todo texto que viene de la BD se escapa. Los logos son data URL (la CSP de la respuesta permite img-src data:).
 const { formatear } = require('./dinero');
@@ -10,6 +11,10 @@ const { baseATexto } = require('./cantidades');
 const { formatearLocal } = require('./fechas');
 const { escapar } = require('./ticket');
 const { desglosarIva } = require('../services/calculoVenta');
+const { importeConLetra } = require('./importeConLetra');
+
+const LUGAR = 'Tepic, Nayarit';
+const INTERES_MORATORIO = '10% (diez por ciento) mensual';
 
 const numero = centavos => formatear(centavos).replace('$', '');
 const lineas = texto => String(texto || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -36,6 +41,12 @@ function renglones(venta) {
   });
 }
 
+// Pagaré de la parte a crédito (lo que el cliente queda a deber)
+function textoPagare({ monto, vencimiento, beneficiario }) {
+  const vence = vencimiento ? formatearLocal(vencimiento, 'dd/MM/yyyy') : 'la fecha de vencimiento de su crédito';
+  return `Por el presente PAGARÉ reconozco y me obligo a pagar incondicionalmente, en esta ciudad o en cualquier otra en que se me requiera el pago, a la orden de ${beneficiario}, el día ${vence}, la cantidad de ${formatear(monto)} (${importeConLetra(monto)}), valor recibido a mi entera satisfacción. Este pagaré es mercantil y está regido por la Ley General de Títulos y Operaciones de Crédito. Si no pago la cantidad que este pagaré expresa el día de su vencimiento, abonaré un interés moratorio del ${INTERES_MORATORIO} por todo el tiempo que permanezca insoluto, sin perjuicio del cobro, más los gastos que se generen.`;
+}
+
 function htmlNotaVenta(venta, cliente, { marca = {}, sucursal = '', vencimiento = null } = {}) {
   const filas = renglones(venta);
   const subtotalSinDescuento = filas.reduce((s, f) => s + f.total, 0);
@@ -49,6 +60,10 @@ function htmlNotaVenta(venta, cliente, { marca = {}, sucursal = '', vencimiento 
       <td class="c">${escapar(f.nombre)}${f.descuento > 0 && f.motivo ? `<div class="m">Descuento: ${escapar(f.motivo)}</div>` : ''}</td>
       <td class="n">${numero(f.precio)}</td><td class="n">${numero(f.total)}</td>
       <td class="n">${f.iva > 0 ? numero(f.iva) : '-'}</td><td class="n">${f.tasa}%</td></tr>`).join('');
+  const aCredito = venta.estado !== 'cancelada' ? venta.pagos.filter(p => p.metodo === 'credito').reduce((s, p) => s + p.monto, 0) : 0;
+  const pagare = aCredito > 0
+    ? `<div class="pagare-completo"><p class="lugar">${LUGAR}, a ${formatearLocal(venta.fecha, 'dd/MM/yyyy')} · Bueno por ${formatear(aCredito)}</p><p>${escapar(textoPagare({ monto: aCredito, vencimiento, beneficiario: marca.nombre || 'Huellitas Vetshop' }))}</p></div>`
+    : '<p class="pagare">Por el presente pagaré reconozco y me obligo a pagar en esta ciudad o cualquier otra que se requiera de pago esta nota con los datos proporcionados anteriormente.</p>';
   const pagos = venta.pagos.map(p => ({ efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', credito: 'Crédito', puntos: 'Puntos' }[p.metodo])).join(', ');
 
   return `<!doctype html>
@@ -76,6 +91,9 @@ function htmlNotaVenta(venta, cliente, { marca = {}, sucursal = '', vencimiento 
   .totales td:last-child { text-align: right; width: 110px; }
   .totales tr:last-child td { font-weight: bold; }
   .pagare { text-align: center; font-weight: bold; font-style: italic; margin: 22px 30px 30px; }
+  .pagare-completo { text-align: justify; font-size: 11px; margin: 18px 10px 34px; border: 1px solid #000; padding: 8px 12px; }
+  .pagare-completo p { margin: 0 0 4px; }
+  .pagare-completo .lugar { text-align: right; font-weight: bold; }
   .firma { width: 60%; margin: 0 auto; border-top: 2px solid #1f4e79; padding-top: 6px; text-align: center; }
   .firma div { border: 1px solid #000; width: 75%; margin: 0 auto; padding: 2px; text-transform: uppercase; }
   .pie { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 28px; margin-top: 22px; }
@@ -117,10 +135,10 @@ function htmlNotaVenta(venta, cliente, { marca = {}, sucursal = '', vencimiento 
     <tr><td>TOTAL</td><td>${numero(venta.total)}</td></tr>
   </table>
   <div class="extra">Forma de pago: ${escapar(pagos)}${vencimiento ? ` · Vence el ${formatearLocal(vencimiento, 'dd/MM/yyyy')}` : ''}${venta.factura ? ' · Facturada (CFDI)' : ''}${sucursal ? ` · Sucursal ${escapar(sucursal)}` : ''} · Atendió ${escapar(venta.cajero.nombre)}</div>
-  <p class="pagare">Por el presente pagaré reconozco y me obligo a pagar en esta ciudad o cualquier otra que se requiera de pago esta nota con los datos proporcionados anteriormente.</p>
+  ${pagare}
   <div class="firma"><div>${escapar(nombreCliente)}</div></div>
   ${marca.pie?.length ? `<div class="pie">${marca.pie.map(src => `<img src="${escapar(src)}" alt="">`).join('')}</div>` : ''}
 </body></html>`;
 }
 
-module.exports = { htmlNotaVenta, renglones };
+module.exports = { htmlNotaVenta, renglones, textoPagare };
