@@ -29,12 +29,19 @@ const { verificarPin, confirmarUso } = require('./autorizaciones');
 const auditoria = require('./auditoria');
 const credito = require('./credito');
 const metas = require('./metas');
-const { tienePermiso } = require('../config/permisos');
+const { tienePermiso, soloClientesDeMostrador, esClienteDeMostrador } = require('../config/permisos');
 
 const SERIE_VENTA = 'V';
 const MAX_PARTIDAS = 100;
 const aId = id => new mongoose.Types.ObjectId(String(id));
 const filtroEscritura = (alcance, filtro) => conAlcance(filtro, { ...alcance, sucursalActiva: sucursalDeEscritura(alcance) });
+
+// Cajero sin «vendedor autorizado»: solo clientes de mostrador (lo revisa el servidor, no solo la pantalla)
+function validarClienteParaCajero(actor, cliente) {
+  if (soloClientesDeMostrador(actor) && !esClienteDeMostrador(cliente)) {
+    throw new ErrorApp(403, `Solo los vendedores autorizados pueden vender a ${cliente.nombre}: cobra como «Público en general» o pide al dueño que te autorice`, 'VENDEDOR_NO_AUTORIZADO');
+  }
+}
 
 async function cargarCliente(clienteId, session) {
   if (!clienteId) return publicoGeneral(session);
@@ -172,6 +179,7 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
 
   // Precálculo fuera de la transacción para validar y pedir el PIN solo si hace falta
   const clientePrevio = await cargarCliente(datos.cliente);
+  validarClienteParaCajero(actor, clientePrevio);
   const partidasPrevias = await armarPartidas(datos.partidas, clientePrevio.listaPrecios, null, { sucursal });
   const cfg = await configuracion.obtener();
   const { motivos } = cfg.descuentos;
@@ -190,7 +198,7 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
   const montoCredito = (datos.pagos || []).filter(p => p.metodo === 'credito').reduce((s, p) => s + p.monto, 0);
   let autorizadorCredito = null;
   if (montoCredito > 0) {
-    if (!tienePermiso(actor.rol, 'credito:vender')) throw sinPermiso('No tienes permiso para vender a crédito');
+    if (!tienePermiso(actor, 'credito:vender')) throw sinPermiso('No tienes permiso para vender a crédito');
     const ev = await credito.evaluar(clientePrevio, montoCredito);
     if (ev.requiereAutorizacion) {
       if (!datos.autorizacionCredito?.usuario && !datos.autorizacionCredito?.solicitud) {
@@ -382,6 +390,7 @@ async function cancelar(alcance, actor, id, { motivo, autorizacion }) {
 async function guardarEspera(alcance, actor, { cliente, nota, partidas }) {
   const sucursal = sucursalDeEscritura(alcance);
   if (!partidas?.length) throw solicitudInvalida('No hay productos que guardar');
+  if (cliente) validarClienteParaCajero(actor, await cargarCliente(cliente));
   const espera = await VentaEnEspera.create({ sucursal, cajero: actor._id, cliente, nota, partidas });
   return { id: espera._id, cliente: espera.cliente, nota: espera.nota, partidas: espera.partidas, creada: espera.createdAt };
 }

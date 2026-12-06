@@ -6,6 +6,7 @@ const lealtad = require('../services/lealtad');
 const { body, param, query } = require('express-validator');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
+const { soloClientesDeMostrador } = require('../config/permisos');
 const clientes = require('../services/clientes');
 const { TIPOS } = require('../models/Cliente');
 const { CLAVES_LISTA } = require('../models/ListaPrecios');
@@ -60,7 +61,7 @@ router.get(
     query('limite').optional().isInt({ min: 1, max: 500 }).toInt()
   ]),
   async (req, res) => {
-    res.json({ ok: true, ...(await clientes.listar(req.datos)) });
+    res.json({ ok: true, ...(await clientes.listar(req.datos, { soloMostrador: soloClientesDeMostrador(req.user) })) });
   }
 );
 
@@ -97,12 +98,12 @@ router.patch(
 
 // GET /api/clientes/:id/lealtad — saldo y últimos movimientos del programa de lealtad
 router.get('/:id/lealtad', requirePermiso('catalogo:ver'), validar([id]), async (req, res) => {
-  const cliente = await clientes.obtener(req.datos.id);
+  const cliente = await clientes.obtener(req.datos.id, { soloMostrador: soloClientesDeMostrador(req.user) });
   res.json({ ok: true, datos: { ...cliente.lealtad, movimientos: await lealtad.movimientos(cliente.id) } });
 });
 
 router.get('/:id', requirePermiso('catalogo:ver'), validar([id]), async (req, res) => {
-  res.json({ ok: true, datos: await clientes.obtener(req.datos.id) });
+  res.json({ ok: true, datos: await clientes.obtener(req.datos.id, { soloMostrador: soloClientesDeMostrador(req.user) }) });
 });
 
 router.post('/', requirePermiso('clientes:gestionar'), validar(reglas(false)), async (req, res) => {

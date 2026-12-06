@@ -35,7 +35,7 @@ async function sembrar({ password, pinDueno, pinMedico }) {
   ]);
   const usuarios = [
     { nombre: 'Dueño Demo', usuario: 'dueno.demo', rol: 'dueno', sucursales: [], pin: pinDueno },
-    { nombre: 'Cajero Centro', usuario: 'cajero.centro', rol: 'cajero', sucursales: [centro._id] },
+    { nombre: 'Cajero Centro', usuario: 'cajero.centro', rol: 'cajero', sucursales: [centro._id], vendedorAutorizado: true },
     { nombre: 'Cajero Norte', usuario: 'cajero.norte', rol: 'cajero', sucursales: [norte._id] },
     { nombre: 'Almacén Demo', usuario: 'almacen.demo', rol: 'almacen', sucursales: [almacen._id, centro._id, norte._id] },
     { nombre: 'Médico Demo', usuario: 'medico.demo', rol: 'medico_responsable', sucursales: [centro._id], pin: pinMedico }

@@ -11,6 +11,8 @@ const PERMISOS = [
   'ventas:cobrar',
   'ventas:ver_propias_del_dia',
   'ventas:ver_todas',
+  // Vender a clientes registrados (clínicas, veterinarias, crédito); sin él, solo «Público en general»
+  'ventas:clientes_registrados',
   'corte:capturar_conteo',
   // Crédito y cobranza
   'credito:vender',
@@ -60,7 +62,7 @@ const PERMISOS = [
 
 const MATRIZ = {
   cajero: [
-    'ventas:cobrar', 'ventas:ver_propias_del_dia', 'existencias:ver', 'corte:capturar_conteo', 'catalogo:ver', 'recetas:capturar',
+    'ventas:cobrar', 'ventas:ver_propias_del_dia', 'ventas:clientes_registrados', 'existencias:ver', 'corte:capturar_conteo', 'catalogo:ver', 'recetas:capturar',
     'credito:vender', 'cobranza:registrar_abono', 'cadena_frio:capturar', 'facturacion:emitir', 'clientes:registrar'
   ],
   almacen: [
@@ -83,12 +85,29 @@ function existePermiso(permiso) {
   return PERMISOS.includes(permiso);
 }
 
-function tienePermiso(rol, permiso) {
-  return Boolean(permisosPorRol[rol]?.has(permiso));
+// Un cajero normal solo vende a «Público en general». Estos permisos los tiene solo si el dueño lo marcó
+// como vendedor autorizado (Usuario.vendedorAutorizado).
+const PERMISOS_VENDEDOR = new Set(['ventas:clientes_registrados', 'credito:vender', 'cobranza:registrar_abono']);
+
+// `sujeto`: el rol (texto) o el usuario ({ rol, vendedorAutorizado }). Con el rol solo no se aplica la restricción
+// del vendedor: úsalo con el usuario siempre que se revise lo que puede hacer una persona.
+function tienePermiso(sujeto, permiso) {
+  const rol = typeof sujeto === 'string' ? sujeto : sujeto?.rol;
+  if (!permisosPorRol[rol]?.has(permiso)) return false;
+  if (typeof sujeto === 'object' && rol === 'cajero' && !sujeto.vendedorAutorizado && PERMISOS_VENDEDOR.has(permiso)) return false;
+  return true;
 }
 
-function permisosDe(rol) {
-  return [...(permisosPorRol[rol] || [])];
+// Cajero sin «vendedor autorizado»: solo clientes de mostrador (tipo público y sin crédito): «Público en general»
+// y los que se registran para factura o puntos. Nada de clínicas, veterinarias ni clientes de cobranza.
+function soloClientesDeMostrador(usuario) {
+  return usuario?.rol === 'cajero' && !tienePermiso(usuario, 'ventas:clientes_registrados');
+}
+const esClienteDeMostrador = c => c.tipo === 'publico' && !c.credito?.activo;
+
+function permisosDe(sujeto) {
+  const rol = typeof sujeto === 'string' ? sujeto : sujeto?.rol;
+  return [...(permisosPorRol[rol] || [])].filter(p => tienePermiso(sujeto, p));
 }
 
 // Comprobación al cargar: la matriz solo usa permisos declarados
@@ -98,4 +117,4 @@ for (const [rol, lista] of Object.entries(MATRIZ)) {
   }
 }
 
-module.exports = { ROLES, ROLES_CON_PIN, PERMISOS, MATRIZ, existePermiso, tienePermiso, permisosDe };
+module.exports = { ROLES, ROLES_CON_PIN, PERMISOS, PERMISOS_VENDEDOR, MATRIZ, soloClientesDeMostrador, esClienteDeMostrador, existePermiso, tienePermiso, permisosDe };

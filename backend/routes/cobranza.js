@@ -25,7 +25,7 @@ const entero = min => v => Number.isSafeInteger(v) && v >= min;
 
 // Ver cuentas: quien cobra abonos (cajero) o quien lleva la cobranza (dueño)
 function puedeVerCuentas(req, res, next) {
-  if (['cobranza:ver', 'cobranza:registrar_abono'].some(p => tienePermiso(req.user.rol, p))) return next();
+  if (['cobranza:ver', 'cobranza:registrar_abono'].some(p => tienePermiso(req.user, p))) return next();
   return next(sinPermiso('No tienes permiso para ver cuentas de clientes'));
 }
 const CSP_IMPRESION = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";

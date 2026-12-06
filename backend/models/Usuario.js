@@ -25,6 +25,8 @@ const usuarioSchema = new mongoose.Schema(
     // PIN de autorización (solo dueño y médico responsable)
     pinHash: { type: String, select: false },
     activo: { type: Boolean, default: true },
+    // Cajero que puede vender a clientes registrados (crédito, clínicas…). Sin esto, solo «Público en general».
+    vendedorAutorizado: { type: Boolean, default: false },
 
     // Seguridad de inicio de sesión (en la BD, no en memoria: sirve en serverless)
     intentosFallidos: { type: Number, default: 0 },
@@ -94,7 +96,8 @@ usuarioSchema.methods.publico = function () {
     usuario: this.usuario,
     rol: this.rol,
     sucursales: this.sucursales,
-    activo: this.activo
+    activo: this.activo,
+    vendedorAutorizado: Boolean(this.vendedorAutorizado)
   };
 };
 
