@@ -3,6 +3,7 @@
 //   Ver diferencias y aplicar (con PIN del dueño): conteo_fisico:aplicar (dueño).
 const express = require('express');
 const { body, param, query } = require('express-validator');
+const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const conteos = require('../services/conteos');
@@ -61,9 +62,7 @@ router.post(
   validar([
     id,
     body('noContadosEnCero').optional().isBoolean({ strict: true }),
-    body('autorizacion').isObject().withMessage('Falta la autorización del dueño'),
-    body('autorizacion.usuario').isString().trim().notEmpty().withMessage('Falta el usuario que autoriza'),
-    body('autorizacion.pin').isString().notEmpty().withMessage('Falta el PIN')
+    ...reglasAutorizacion()
   ]),
   async (req, res) => {
     res.json({ ok: true, datos: await conteos.aplicar(req.alcance, req.user, req.datos.id, req.datos) });

@@ -1,6 +1,7 @@
 // Movimientos y ajustes de inventario (ruta operativa: autenticar + scopeSucursal).
 const express = require('express');
 const { body, query } = require('express-validator');
+const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const { tienePermiso } = require('../config/permisos');
@@ -49,8 +50,7 @@ router.post(
     body('costoUnitario').if(body('tipo').equals('entrada'))
       .custom(v => Number.isSafeInteger(v) && v >= 0).withMessage('El costo unitario debe estar en centavos enteros (≥ 0)'),
     body('capa').optional().isMongoId().withMessage('Lote inválido'),
-    body('autorizacion.usuario').isString().trim().notEmpty().withMessage('Falta el usuario que autoriza'),
-    body('autorizacion.pin').isString().notEmpty().withMessage('Falta el PIN de autorización')
+    ...reglasAutorizacion()
   ]),
   permisoSegunTipo,
   async (req, res) => {

@@ -18,8 +18,14 @@ const pinIncorrecto = () => new ErrorApp(401, 'Usuario o PIN de autorización in
 const MAX_INTENTOS_PIN = 5;
 const MINUTOS_BLOQUEO_PIN = 15;
 
-async function verificarPin({ usuario: nombreUsuario, pin, permiso, sucursal }, session) {
+// A distancia: en lugar de usuario y PIN llega `solicitud` (aprobada por el dueño desde su sesión). Para
+// consumirla, quien llama pasa `solicitante` (quien opera) y `operacion: { tipo, datos }` (su huella).
+async function verificarPin({ usuario: nombreUsuario, pin, permiso, sucursal, solicitud, solicitante, operacion }, session) {
   if (!existePermiso(permiso)) throw new Error(`verificarPin: permiso desconocido "${permiso}"`);
+  if (solicitud) {
+    if (!operacion) throw sinPermiso('Esta acción no acepta autorización a distancia');
+    return require('./solicitudesAutorizacion').consumir({ solicitud, permiso, sucursal, solicitante, operacion });
+  }
 
   const autorizador = await Usuario.findOne({ usuario: String(nombreUsuario || '').trim().toLowerCase() })
     .select('+pinHash')

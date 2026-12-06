@@ -143,7 +143,7 @@ async function recibir(alcance, actor, id, { recibidos, observaciones }) {
 // La mercancía que no llegó ya salió del origen y no entró al destino: el dueño la autoriza como pérdida
 async function autorizarDiferencia(alcance, actor, id, { nota, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal, solicitante: actor._id, operacion: { tipo: 'traspaso.diferencia', datos: { id, nota } } });
   return conTransaccion(async session => {
     const traspaso = await Traspaso.findOne(conAlcanceMultiple({ _id: aId(id) }, { ...alcance, sucursalActiva: sucursal }, CAMPOS)).session(session);
     if (!traspaso) throw noEncontrado('Traspaso no encontrado');

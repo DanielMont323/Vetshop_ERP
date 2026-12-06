@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { configuracionAPI, mensajeDeError, turnosAPI } from '../../services/api';
 import { formatearDinero, pesosACentavos } from '../../utils/formato';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 // Gasto de caja (mandadito, garrafón…): concepto con un botón, monto y detalle. Sin PIN mientras no pase del tope
 // del turno; si lo pasa, el servidor responde AUTORIZACION_REQUERIDA y aquí se piden usuario y PIN del dueño.
@@ -23,14 +24,17 @@ export default function GastoCaja({ turnoId, alCerrar, alRegistrar }) {
   const centavos = pesosACentavos(monto);
   const error = !concepto ? 'Elige el concepto' : !centavos || Number.isNaN(centavos) ? 'Escribe el monto' : pidePin && (!usuario.trim() || !pin) ? 'Falta usuario y PIN del dueño' : null;
 
-  const enviar = async e => {
-    e.preventDefault();
-    if (error) return;
+  const datosGasto = () => ({ tipo: 'gasto', concepto, monto: centavos, motivo: detalle.trim() || undefined });
+
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const enviar = async (e, autorizacion) => {
+    e?.preventDefault();
+    if (error && !autorizacion) return;
     setEnviando(true);
     try {
       const { data } = await turnosAPI.retirar(turnoId, {
-        tipo: 'gasto', concepto, monto: centavos, motivo: detalle.trim() || undefined,
-        ...(pidePin && { autorizacion: { usuario: usuario.trim(), pin } })
+        ...datosGasto(),
+        ...(autorizacion ? { autorizacion } : pidePin && { autorizacion: { usuario: usuario.trim(), pin } })
       });
       toast.success(`Gasto registrado: ${data.datos.motivo} · ${formatearDinero(data.datos.monto)}`);
       alRegistrar?.(data.datos);
@@ -72,8 +76,9 @@ export default function GastoCaja({ turnoId, alCerrar, alRegistrar }) {
                 <p className="sm:col-span-2 text-sm text-amber-900">
                   Pasa del tope sin PIN (quedan {formatearDinero(pidePin.disponible ?? 0)} de {formatearDinero(pidePin.tope ?? config.topeGastoSinPin)}): autoriza el dueño.
                 </p>
-                <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} autoComplete="off" />
-                <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" />
+                <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} autoComplete="off" />
+                <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" />
+                <PedirADistancia tipo="turno.retiro" datos={() => ({ id: turnoId, ...datosGasto() })} alAprobar={a => enviar(null, a)} deshabilitado={!concepto || !centavos || Number.isNaN(centavos)} />
               </div>
             )}
           </fieldset>

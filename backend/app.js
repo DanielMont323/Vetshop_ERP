@@ -46,7 +46,8 @@ const RUTAS_OPERATIVAS = [
   ['/api/metas', require('./routes/metas')],
   ['/api/facturas', require('./routes/facturas')],
   ['/api/recordatorios', require('./routes/recordatorios')],
-  ['/api/pedidos', require('./routes/pedidos')]
+  ['/api/pedidos', require('./routes/pedidos')],
+  ['/api/autorizaciones', require('./routes/autorizaciones')]
 ];
 
 // opciones.rutasOperativas: rutas extra montadas igual que las operativas (las usan las pruebas)

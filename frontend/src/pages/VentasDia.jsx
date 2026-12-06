@@ -7,6 +7,7 @@ import { mensajeDeError, ventasAPI } from '../services/api';
 import { formatearDinero, formatearFecha, hoyLocal } from '../utils/formato';
 import { imprimirNota, imprimirTicket } from '../utils/caja';
 import CorregirFormaPago from '../components/caja/CorregirFormaPago';
+import PedirADistancia from '../components/autorizacion/PedirADistancia';
 
 const METODOS = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', credito: 'A crédito', puntos: 'Puntos' };
 
@@ -107,11 +108,12 @@ function CancelarVenta({ venta, alCerrar, alCancelar }) {
   const [pin, setPin] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const enviar = async e => {
-    e.preventDefault();
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const enviar = async (e, autorizacion) => {
+    e?.preventDefault();
     setEnviando(true);
     try {
-      await ventasAPI.cancelar(venta.id, { motivo: motivo.trim(), autorizacion: { usuario: usuario.trim(), pin } });
+      await ventasAPI.cancelar(venta.id, { motivo: motivo.trim(), autorizacion: autorizacion || { usuario: usuario.trim(), pin } });
       toast.success(`Venta ${venta.serie}-${venta.folio} cancelada; la mercancía regresó al inventario`);
       alCancelar();
     } catch (error) {
@@ -136,8 +138,9 @@ function CancelarVenta({ venta, alCerrar, alCancelar }) {
             <input className={campo} value={motivo} onChange={e => setMotivo(e.target.value)} required minLength={3} maxLength={300} autoFocus /></label>
           <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <p className="sm:col-span-2 text-sm text-amber-900">Autorización del dueño</p>
-            <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario" data-autorizacion aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" data-autorizacion aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <PedirADistancia tipo="venta.cancelar" datos={() => ({ id: venta.id, motivo: motivo.trim() })} alAprobar={a => enviar(null, a)} />
           </div>
         </fieldset>
         <div className="flex justify-end gap-3">

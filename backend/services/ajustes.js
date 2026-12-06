@@ -22,7 +22,7 @@ async function registrar(alcance, actor, datos) {
   if (tipo === 'salida' && !MOTIVOS_SALIDA.includes(motivo)) throw solicitudInvalida(`Motivo de salida inválido (${MOTIVOS_SALIDA.join(', ')})`);
 
   // Fuera de la transacción: un PIN equivocado cuenta aunque el ajuste no se registre
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal, solicitante: actor._id, operacion: { tipo: 'ajuste', datos } });
 
   return conTransaccion(async session => {
     // Durante un conteo físico las diferencias se corrigen al aplicarlo, no con ajustes sueltos

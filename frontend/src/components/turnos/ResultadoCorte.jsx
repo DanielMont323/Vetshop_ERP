@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { mensajeDeError, turnosAPI } from '../../services/api';
 import { formatearDinero, formatearFecha } from '../../utils/formato';
 import { imprimirCorte } from '../../utils/caja';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 const METODOS = [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta (terminal)'], ['transferencia', 'Transferencias']];
 
@@ -21,11 +22,12 @@ export default function ResultadoCorte({ turno, alCerrar }) {
   const [enviando, setEnviando] = useState(false);
   const c = turno.conteo;
 
-  const cerrar = async e => {
-    e.preventDefault();
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const cerrar = async (e, autorizacion) => {
+    e?.preventDefault();
     setEnviando(true);
     try {
-      const r = await turnosAPI.cerrar(turno.id, { justificacion: justificacion.trim(), autorizacion: { usuario: usuario.trim(), pin } });
+      const r = await turnosAPI.cerrar(turno.id, { justificacion: justificacion.trim(), autorizacion: autorizacion || { usuario: usuario.trim(), pin } });
       toast.success('Turno cerrado con la diferencia autorizada');
       alCerrar(r.data.datos);
     } catch (error) {
@@ -76,10 +78,11 @@ export default function ResultadoCorte({ turno, alCerrar }) {
           <p className="text-sm text-amber-900">Hay diferencia. Para cerrar el turno explica qué pasó y que autorice el dueño.</p>
           <textarea className="w-full rounded border border-slate-300 px-2 py-1" rows={2} placeholder="¿Qué pasó?" aria-label="Justificación" value={justificacion} onChange={e => setJustificacion(e.target.value)} required minLength={5} maxLength={500} />
           <div className="grid sm:grid-cols-[1fr_8rem_auto] gap-2">
-            <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
             <button type="submit" disabled={enviando} className="rounded-lg bg-emerald-600 text-white px-4 py-1.5 hover:bg-emerald-700 disabled:opacity-60">Cerrar turno</button>
           </div>
+          <PedirADistancia tipo="turno.cerrar" datos={() => ({ id: turno.id, justificacion: justificacion.trim() })} alAprobar={a => cerrar(null, a)} />
         </form>
       )}
     </div>

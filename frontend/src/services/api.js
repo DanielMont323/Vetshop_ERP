@@ -17,8 +17,9 @@ const api = axios.create({
 api.interceptors.request.use(config => {
   const token = localStorage.getItem(CLAVE_TOKEN);
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // `sinSucursal`: lectura sin X-Sucursal (el dueño ve todas las sucursales; el servidor lo decide)
   const sucursal = localStorage.getItem(CLAVE_SUCURSAL);
-  if (sucursal && !config.headers['X-Sucursal']) config.headers['X-Sucursal'] = sucursal;
+  if (sucursal && !config.sinSucursal && !config.headers['X-Sucursal']) config.headers['X-Sucursal'] = sucursal;
   return config;
 });
 
@@ -312,4 +313,14 @@ export const reportesAPI = {
   dashboard: () => api.get('/reportes/dashboard'),
   ventas: params => api.get('/reportes/ventas', { params }),
   excel: params => api.get('/reportes/ventas.xlsx', { params, responseType: 'blob', timeout: 60000 })
+};
+
+// Autorización a distancia: el cajero pide, el dueño aprueba desde su sesión con su PIN
+export const autorizacionesAPI = {
+  pedir: (tipo, datos) => api.post('/autorizaciones', { tipo, datos }),
+  obtener: id => api.get(`/autorizaciones/${id}`),
+  pendientes: () => api.get('/autorizaciones/pendientes', { sinSucursal: true }),
+  aprobar: (id, pin) => api.post(`/autorizaciones/${id}/aprobar`, { pin }),
+  rechazar: (id, motivo) => api.post(`/autorizaciones/${id}/rechazar`, { motivo }),
+  retirar: id => api.post(`/autorizaciones/${id}/retirar`)
 };

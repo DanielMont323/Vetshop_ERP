@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { conteosAPI, mensajeDeError } from '../../services/api';
 import { formatearDinero } from '../../utils/formato';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 // Aplicar el conteo: el dueño autoriza con su PIN y se generan los ajustes de entrada y salida por lote.
 export default function AplicarConteo({ conteo, alCerrar, alAplicar }) {
@@ -11,11 +12,12 @@ export default function AplicarConteo({ conteo, alCerrar, alAplicar }) {
   const [enCero, setEnCero] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
-  const enviar = async e => {
-    e.preventDefault();
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const enviar = async (e, autorizacion) => {
+    e?.preventDefault();
     setEnviando(true);
     try {
-      const { data } = await conteosAPI.aplicar(conteo.id, { autorizacion: { usuario: usuario.trim(), pin }, noContadosEnCero: enCero });
+      const { data } = await conteosAPI.aplicar(conteo.id, { autorizacion: autorizacion || { usuario: usuario.trim(), pin }, noContadosEnCero: enCero });
       toast.success(`Conteo aplicado: ${data.datos.aplicacion.movimientos.length} ajuste(s)`);
       alAplicar(data.datos);
     } catch (error) {
@@ -42,8 +44,9 @@ export default function AplicarConteo({ conteo, alCerrar, alAplicar }) {
         )}
         <p className="text-sm text-slate-600">Se registrará una salida o entrada por cada lote con diferencia (motivo «Conteo físico»). No se puede deshacer.</p>
         <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-          <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+          <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
+          <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+          <PedirADistancia tipo="conteo.aplicar" datos={() => ({ id: conteo.id, noContadosEnCero: enCero })} alAprobar={a => enviar(null, a)} deshabilitado={r.pendientes > 0 && !enCero} />
         </fieldset>
         <div className="flex justify-end gap-3">
           <button type="button" onClick={alCerrar} className="rounded-lg border border-slate-300 px-4 py-2">Volver</button>

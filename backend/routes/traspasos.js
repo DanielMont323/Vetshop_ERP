@@ -2,6 +2,7 @@
 // Enviar y cancelar: desde el origen (X-Sucursal = origen). Recibir: desde el destino.
 const express = require('express');
 const { body, param, query } = require('express-validator');
+const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const traspasos = require('../services/traspasos');
@@ -70,8 +71,7 @@ router.post(
   validar([
     id,
     body('nota').isString().trim().isLength({ min: 3, max: 500 }).withMessage('Explica la diferencia'),
-    body('autorizacion.usuario').isString().trim().notEmpty().withMessage('Falta el usuario del dueño'),
-    body('autorizacion.pin').isString().notEmpty().withMessage('Falta el PIN')
+    ...reglasAutorizacion()
   ]),
   async (req, res) => {
     res.json({ ok: true, datos: await traspasos.autorizarDiferencia(req.alcance, req.user, req.datos.id, req.datos) });

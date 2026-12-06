@@ -2,6 +2,7 @@
 // No hay PUT ni DELETE de ventas: una venta cobrada es inmutable; solo se cancela con autorización.
 const express = require('express');
 const { body, param, query } = require('express-validator');
+const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const { tienePermiso } = require('../config/permisos');
@@ -40,11 +41,6 @@ const reglasPartidas = [
   body('partidas.*.descuentoMotivo').optional().isString().trim().isLength({ min: 1, max: 40 }).withMessage('Motivo de descuento: hasta 40 caracteres'),
   body('partidas.*.receta').optional().isMongoId().withMessage('Receta inválida')
 ];
-const reglasAutorizacion = [
-  body('autorizacion').optional().isObject(),
-  body('autorizacion.usuario').if(body('autorizacion').exists()).isString().trim().notEmpty().withMessage('Falta el usuario que autoriza'),
-  body('autorizacion.pin').if(body('autorizacion').exists()).isString().notEmpty().withMessage('Falta el PIN')
-];
 
 // POST /api/ventas/cotizar — precios que aplicaría el servidor (lista, mayoreo por cantidad o promoción)
 router.post(
@@ -76,10 +72,8 @@ router.post(
     body('pagos.*.metodo').isIn(METODOS_PAGO).withMessage(`Método de pago inválido (${METODOS_PAGO.join(', ')})`),
     body('pagos.*.monto').custom(entero(1)).withMessage('Monto: centavos enteros > 0'),
     body('pagos.*.referencia').optional().isString().trim().isLength({ max: 40 }),
-    ...reglasAutorizacion,
-    body('autorizacionCredito').optional().isObject(),
-    body('autorizacionCredito.usuario').if(body('autorizacionCredito').exists()).isString().trim().notEmpty().withMessage('Falta el usuario que autoriza el crédito'),
-    body('autorizacionCredito.pin').if(body('autorizacionCredito').exists()).isString().notEmpty().withMessage('Falta el PIN')
+    ...reglasAutorizacion('autorizacion', { opcional: true }),
+    ...reglasAutorizacion('autorizacionCredito', { opcional: true })
   ]),
   async (req, res) => {
     const { venta, repetida } = await ventas.cobrar(req.alcance, req.user, req.datos, vision(req));
@@ -162,8 +156,7 @@ router.post(
     body('pagos.*.monto').custom(entero(1)).withMessage('Monto: centavos enteros > 0'),
     body('pagos.*.referencia').optional().isString().trim().isLength({ max: 40 }),
     body('motivo').isString().trim().isLength({ min: 3, max: 300 }).withMessage('Indica el motivo de la corrección'),
-    body('autorizacion').isObject().withMessage('Falta la autorización del dueño'),
-    ...reglasAutorizacion
+    ...reglasAutorizacion()
   ]),
   async (req, res) => {
     res.json({ ok: true, datos: await ventas.cambiarFormaPago(req.alcance, req.user, req.datos.id, req.datos) });
@@ -177,8 +170,7 @@ router.post(
   validar([
     id,
     body('motivo').isString().trim().isLength({ min: 3, max: 300 }).withMessage('Indica el motivo de la cancelación'),
-    body('autorizacion').isObject().withMessage('Falta la autorización del dueño'),
-    ...reglasAutorizacion
+    ...reglasAutorizacion()
   ]),
   async (req, res) => {
     res.json({ ok: true, datos: await ventas.cancelar(req.alcance, req.user, req.datos.id, req.datos) });

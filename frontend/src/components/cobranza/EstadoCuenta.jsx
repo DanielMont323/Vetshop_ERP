@@ -3,6 +3,7 @@ import { Plus, Printer, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cobranzaAPI, mensajeDeError } from '../../services/api';
 import { formatearDinero, formatearFecha } from '../../utils/formato';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 import { imprimirAbono, imprimirEstadoCuenta } from '../../utils/caja';
 import AbonoFormulario from './AbonoFormulario';
 
@@ -136,11 +137,12 @@ function CancelarAbono({ abono, alCerrar, alCancelar }) {
   const [pin, setPin] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const enviar = async e => {
-    e.preventDefault();
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const enviar = async (e, autorizacion) => {
+    e?.preventDefault();
     setEnviando(true);
     try {
-      await cobranzaAPI.cancelarAbono(abono.id, { motivo: motivo.trim(), autorizacion: { usuario: usuario.trim(), pin } });
+      await cobranzaAPI.cancelarAbono(abono.id, { motivo: motivo.trim(), autorizacion: autorizacion || { usuario: usuario.trim(), pin } });
       toast.success(`Abono ${abono.folio} cancelado`);
       alCancelar();
     } catch (error) {
@@ -159,8 +161,9 @@ function CancelarAbono({ abono, alCerrar, alCancelar }) {
         <fieldset disabled={enviando} className="space-y-3">
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Motivo" aria-label="Motivo" value={motivo} onChange={e => setMotivo(e.target.value)} required minLength={3} maxLength={300} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
+            <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <PedirADistancia tipo="abono.cancelar" datos={() => ({ id: abono.id, motivo: motivo.trim() })} alAprobar={a => enviar(null, a)} />
           </div>
         </fieldset>
         <div className="flex justify-end gap-3">

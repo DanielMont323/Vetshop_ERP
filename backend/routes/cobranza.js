@@ -6,6 +6,7 @@ const express = require('express');
 const Cliente = require('../models/Cliente');
 const abonosDistribucion = require('../services/abonosDistribucion');
 const { body, param, query } = require('express-validator');
+const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const { tienePermiso } = require('../config/permisos');
@@ -105,9 +106,7 @@ router.post(
   validar([
     param('id').isMongoId(),
     body('motivo').isString().trim().isLength({ min: 3, max: 300 }).withMessage('Indica el motivo de la cancelación'),
-    body('autorizacion').isObject().withMessage('Falta la autorización del dueño'),
-    body('autorizacion.usuario').isString().trim().notEmpty().withMessage('Falta el usuario que autoriza'),
-    body('autorizacion.pin').isString().notEmpty().withMessage('Falta el PIN')
+    ...reglasAutorizacion()
   ]),
   async (req, res) => {
     res.json({ ok: true, datos: await credito.cancelarAbono(req.alcance, req.user, req.datos.id, req.datos) });
