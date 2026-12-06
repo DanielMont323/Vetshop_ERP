@@ -9,8 +9,17 @@ test('los 4 roles del plan', () => {
 test('cajero: vender (también a crédito), recibir abonos, ver sus ventas del día, existencias, conteo de corte, catálogo, recetas, temperaturas, facturar, registrar clientes', () => {
   expect([...MATRIZ.cajero].sort()).toEqual([
     'cadena_frio:capturar', 'catalogo:ver', 'clientes:registrar', 'cobranza:registrar_abono', 'corte:capturar_conteo', 'credito:vender', 'existencias:ver',
-    'facturacion:emitir', 'recetas:capturar', 'traspasos:recibir', 'ventas:cobrar', 'ventas:ver_propias_del_dia'
+    'facturacion:emitir', 'recetas:capturar', 'traspasos:recibir', 'ventas:clientes_registrados', 'ventas:cobrar', 'ventas:ver_propias_del_dia'
   ]);
+});
+
+test('cajero sin «vendedor autorizado»: sin clientes registrados, crédito ni abonos; con la marca, todo lo del rol', () => {
+  const normal = { rol: 'cajero', vendedorAutorizado: false };
+  for (const p of ['ventas:clientes_registrados', 'credito:vender', 'cobranza:registrar_abono']) expect(tienePermiso(normal, p)).toBe(false);
+  expect(tienePermiso(normal, 'ventas:cobrar')).toBe(true);
+  expect(tienePermiso(normal, 'clientes:registrar')).toBe(true);
+  expect(permisosDe({ rol: 'cajero', vendedorAutorizado: true }).sort()).toEqual([...MATRIZ.cajero].sort());
+  expect(tienePermiso({ rol: 'dueno' }, 'credito:vender')).toBe(true); // la marca solo aplica a cajeros
 });
 
 test('almacén: entradas/salidas, recepción, traspasos, conteo físico (y ver existencias)', () => {

@@ -13,9 +13,9 @@ const { ESTADOS } = require('../models/Traspaso');
 
 const router = express.Router();
 const gestiona = requirePermiso('traspasos:gestionar');
-const puedeGestionar = req => tienePermiso(req.user.rol, 'traspasos:gestionar');
+const puedeGestionar = req => tienePermiso(req.user, 'traspasos:gestionar');
 const recibe = (req, res, next) =>
-  puedeGestionar(req) || tienePermiso(req.user.rol, 'traspasos:recibir') ? next() : next(sinPermiso('No tienes permiso para ver traspasos'));
+  puedeGestionar(req) || tienePermiso(req.user, 'traspasos:recibir') ? next() : next(sinPermiso('No tienes permiso para ver traspasos'));
 // Sin gestionar: solo los que llegan a la sucursal
 const soloRecibidos = req => !puedeGestionar(req);
 

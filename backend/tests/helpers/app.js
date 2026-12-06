@@ -44,7 +44,8 @@ async function crearSucursal(extra = {}) {
 
 // Crea un usuario directo en la BD (sin pasar por la API)
 async function crearUsuario({ rol = 'cajero', sucursales = [], pin, password = PASSWORD, ...extra } = {}) {
-  const u = new Usuario({ nombre: `Usuario ${rol}`, usuario: `${rol.slice(0, 6)}.${siguiente()}`, rol, sucursales, ...extra });
+  // Los cajeros de prueba venden a cualquier cliente salvo que la prueba diga lo contrario (vendedorAutorizado: false)
+  const u = new Usuario({ nombre: `Usuario ${rol}`, usuario: `${rol.slice(0, 6)}.${siguiente()}`, rol, sucursales, ...(rol === 'cajero' && { vendedorAutorizado: true }), ...extra });
   await u.establecerPassword(password);
   if (pin) await u.establecerPin(pin);
   await u.save();
