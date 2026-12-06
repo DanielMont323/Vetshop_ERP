@@ -8,6 +8,7 @@ const { noEncontrado, solicitudInvalida, conflicto } = require('../helpers/error
 const { normalizar, escaparRegex } = require('../helpers/texto');
 const precios = require('./precios');
 const auditoria = require('./auditoria');
+const almacenamiento = require('./almacenamiento');
 const { tieneInventario } = require('./inventario');
 
 const CAMPOS_EDITABLES = [
@@ -15,6 +16,9 @@ const CAMPOS_EDITABLES = [
   'requiereReceta', 'esControlado', 'requiereRefrigeracion', 'iva', 'activo', 'minimos', 'claveSat', 'claveUnidadSat', 'escalas', 'alimentoPremium'
 ];
 const LIMITE_MAXIMO = 100;
+
+// Ruta pública de la foto (relativa a /api); ?v= cambia al reemplazarla para que el navegador no use la vieja
+const urlFoto = p => (p.foto?.clave ? `/fotos-productos/${p._id}?v=${new Date(p.foto.version).getTime()}` : null);
 
 function publico(p, preciosProducto = {}) {
   return {
@@ -35,6 +39,7 @@ function publico(p, preciosProducto = {}) {
     activo: p.activo,
     minimos: (p.minimos || []).map(m => ({ sucursal: m.sucursal, cantidad: m.cantidad, maximo: m.maximo || null })),
     escalas: (p.escalas || []).map(e => ({ desde: e.desde, precio: e.precio })),
+    foto: urlFoto(p),
     precios: preciosProducto
   };
 }
@@ -134,4 +139,37 @@ async function actualizar(id, { precios: preciosNuevos, ...cambios }, actor) {
   });
 }
 
-module.exports = { buscar, obtener, porCodigo, crear, actualizar, filtroBusqueda, LIMITE_MAXIMO };
+// Foto: solo JPG o PNG. La anterior queda huérfana en el almacenamiento (no hay borrado en el driver).
+const TIPOS_FOTO = ['image/jpeg', 'image/png'];
+const TAMANO_MAXIMO_FOTO = 2 * 1024 * 1024;
+
+async function subirFoto(id, buffer, tipo, actor) {
+  if (!TIPOS_FOTO.includes(tipo)) throw solicitudInvalida('La foto debe ser JPG o PNG');
+  if (Buffer.isBuffer(buffer) && buffer.length > TAMANO_MAXIMO_FOTO) throw solicitudInvalida('La foto pesa más de 2 MB');
+  const producto = await Producto.findById(id);
+  if (!producto) throw noEncontrado('Producto no encontrado');
+  const { clave } = await almacenamiento.guardar(buffer, { tipo, nombre: `${producto.sku}.${tipo === 'image/png' ? 'png' : 'jpg'}`, prefijo: 'productos' });
+  producto.foto = { clave, tipo, version: new Date() };
+  await producto.save();
+  await auditoria.registrar({ usuario: actor._id, accion: 'producto.foto', entidad: 'Producto', entidadId: producto._id, despues: { foto: 'nueva' } });
+  return publico(producto.toObject(), await precios.preciosDeProducto(producto._id));
+}
+
+async function quitarFoto(id, actor) {
+  const producto = await Producto.findById(id);
+  if (!producto) throw noEncontrado('Producto no encontrado');
+  if (producto.foto?.clave) {
+    producto.foto = undefined;
+    await producto.save();
+    await auditoria.registrar({ usuario: actor._id, accion: 'producto.quitar_foto', entidad: 'Producto', entidadId: producto._id });
+  }
+  return publico(producto.toObject(), await precios.preciosDeProducto(producto._id));
+}
+
+async function leerFoto(id) {
+  const p = mongoose.isValidObjectId(id) ? await Producto.findById(id).select('foto').lean() : null;
+  if (!p?.foto?.clave) throw noEncontrado('El producto no tiene foto');
+  return { buffer: await almacenamiento.leer(p.foto.clave), tipo: p.foto.tipo };
+}
+
+module.exports = { buscar, obtener, porCodigo, crear, actualizar, subirFoto, quitarFoto, leerFoto, filtroBusqueda, LIMITE_MAXIMO, TIPOS_FOTO, TAMANO_MAXIMO_FOTO };

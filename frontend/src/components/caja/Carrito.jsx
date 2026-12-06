@@ -1,5 +1,6 @@
 import { FileText, Trash2 } from 'lucide-react';
 import { baseATexto, formatearDinero } from '../../utils/formato';
+import FotoProducto from '../FotoProducto';
 
 const BOTONES_DESCUENTO = ['5', '10', '15'];
 
@@ -33,6 +34,9 @@ export default function Carrito({ lineas, calculos, motivos = [], alCambiar, alQ
           return (
             <tr key={l.clave} className={`border-t border-slate-100 align-top ${c.error ? 'bg-red-50' : ''}`}>
               <td className="px-2 py-1.5">
+                <div className="flex items-start gap-2">
+                <FotoProducto producto={l.producto} tamano="sm" className="hidden sm:block" />
+                <div>
                 <span className="flex items-center gap-1">
                   {l.producto.nombre}
                   {l.producto.requiereReceta && <FileText size={14} className="text-amber-600" aria-label="Requiere receta" />}
@@ -54,6 +58,8 @@ export default function Carrito({ lineas, calculos, motivos = [], alCambiar, alQ
                   </button>
                 )}
                 {c.error && <span className="block text-xs text-red-700">{c.error}</span>}
+                </div>
+                </div>
               </td>
               <td className="px-2 py-1.5">
                 <input

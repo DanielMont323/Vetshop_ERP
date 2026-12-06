@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { mensajeDeError, productosAPI } from '../services/api';
+import FotoProductoEditor from './FotoProductoEditor';
 import {
   LISTAS_PRECIO, NOMBRES_CATEGORIA, NOMBRES_IVA,
   baseATexto, cantidadABase, centavosATexto, pesosACentavos
@@ -67,7 +68,7 @@ function aCuerpo(f, original) {
   return { cuerpo: { ...resto, codigoBarras: f.codigoBarras.trim(), precios, minimos, escalas } };
 }
 
-export default function ProductoFormulario({ producto, alCerrar, alGuardar }) {
+export default function ProductoFormulario({ producto, alCerrar, alGuardar, alCambiarFoto }) {
   const { usuario, puede } = useAuth();
   const editable = puede('catalogo:gestionar');
   const [f, setF] = useState(() => estadoInicial(producto));
@@ -101,6 +102,12 @@ export default function ProductoFormulario({ producto, alCerrar, alGuardar }) {
             <X />
           </button>
         </div>
+
+        {producto ? (
+          <FotoProductoEditor producto={producto} editable={editable} alCambiar={alCambiarFoto} />
+        ) : (
+          <p className="text-sm text-slate-500">Guarda el producto y luego ábrelo para agregarle foto.</p>
+        )}
 
         <fieldset disabled={!editable || guardando} className="space-y-5">
           <div className="grid sm:grid-cols-3 gap-4">

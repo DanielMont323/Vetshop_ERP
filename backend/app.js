@@ -83,6 +83,8 @@ function crearApp({ rutasOperativas = [] } = {}) {
   app.use('/api/auth', require('./routes/auth'));
   // Pública: autofactura de clientes (con límite de intentos por IP)
   app.use('/api/autofactura', require('./routes/autofactura'));
+  // Pública: fotos del catálogo (para <img>, que no manda el token)
+  app.use('/api/fotos-productos', require('./routes/fotosProductos'));
   app.use('/api/usuarios', autenticar, require('./routes/usuarios'));
   app.use('/api/avisos', autenticar, require('./routes/avisos'));
   app.use('/api/sucursales', autenticar, require('./routes/sucursales'));
