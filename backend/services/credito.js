@@ -21,7 +21,7 @@ const { aplicarTasa, sumar } = require('../helpers/dinero');
 const { finDeDiaTras, diasParaCaducar, rangoDias } = require('../helpers/fechas');
 const { normalizar } = require('../helpers/texto');
 const { solicitudInvalida, noEncontrado, conflicto, ErrorApp } = require('../helpers/errores');
-const { verificarPin } = require('./autorizaciones');
+const { verificarPin, confirmarUso } = require('./autorizaciones');
 const auditoria = require('./auditoria');
 
 const aId = id => new mongoose.Types.ObjectId(String(id));
@@ -251,6 +251,7 @@ async function cancelarAbono(alcance, actor, id, { motivo, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
   const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cancelacion', sucursal, solicitante: actor._id, operacion: { tipo: 'abono.cancelar', datos: { id, motivo } } });
   return conTransaccion(async session => {
+    await confirmarUso(autorizador, session);
     const fecha = new Date();
     const abono = await AbonoCliente.findOne({ _id: aId(id), sucursal }).session(session).lean();
     if (!abono) throw noEncontrado('Abono no encontrado');

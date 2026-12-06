@@ -229,27 +229,44 @@ async function retirar(actor, id) {
   return publica(r);
 }
 
+function filtroUso({ solicitud, permiso, sucursal, solicitante, operacion }) {
+  return {
+    _id: aId(solicitud), estado: { $in: ['aprobada', 'usada'] }, vence: { $gt: new Date() }, permisos: permiso, consumidos: { $ne: permiso },
+    solicitante: solicitante, huella: huellaDe(operacion.tipo, operacion.datos), ...(sucursal && { sucursal })
+  };
+}
+
+async function errorDeUso(solicitud) {
+  const actual = await SolicitudAutorizacion.findById(solicitud).lean();
+  if (!actual) return noEncontrado('Solicitud de autorización no encontrada');
+  if (actual.estado === 'pendiente') return new ErrorApp(409, 'El dueño todavía no aprueba la solicitud', 'SOLICITUD_PENDIENTE');
+  if (actual.estado === 'rechazada') return new ErrorApp(403, `El dueño rechazó la solicitud${actual.motivoRechazo ? `: ${actual.motivoRechazo}` : ''}`, 'SOLICITUD_RECHAZADA');
+  if (vencida(actual)) return new ErrorApp(409, 'La autorización ya venció: pídela de nuevo', 'SOLICITUD_VENCIDA');
+  return new ErrorApp(403, 'Esa autorización no corresponde a esta operación (cambió algún dato o ya se usó): pídela de nuevo', 'SOLICITUD_NO_CORRESPONDE');
+}
+
 /**
- * La usa verificarPin cuando llega `autorizacion: { solicitud }`. Marca el permiso como usado (una sola vez).
- * Devuelve al dueño que aprobó, igual que verificarPin.
+ * La usa verificarPin cuando llega `autorizacion: { solicitud }`: revisa que la aprobación sirva para esta
+ * operación (misma huella, sucursal, solicitante, vigente, permiso sin usar) SIN gastarla todavía.
+ * Devuelve al dueño que aprobó, igual que verificarPin; la operación la gasta con confirmarUso dentro de su
+ * transacción, para que si falla (sin efectivo, sin existencias…) la aprobación siga sirviendo.
  */
 async function consumir({ solicitud, permiso, sucursal, solicitante, operacion }) {
   if (!mongoose.isValidObjectId(solicitud)) throw solicitudInvalida('Solicitud de autorización inválida');
   if (!solicitante || !operacion?.tipo) throw new Error('consumir: falta el solicitante o la operación');
-  const filtro = {
-    _id: aId(solicitud), estado: { $in: ['aprobada', 'usada'] }, vence: { $gt: new Date() }, permisos: permiso, consumidos: { $ne: permiso },
-    solicitante: solicitante, huella: huellaDe(operacion.tipo, operacion.datos), ...(sucursal && { sucursal })
-  };
-  const s = await SolicitudAutorizacion.findOneAndUpdate(filtro, { $set: { estado: 'usada', usadaEn: new Date() }, $push: { consumidos: permiso } }, { new: true }).lean();
-  if (!s) {
-    const actual = await SolicitudAutorizacion.findById(solicitud).lean();
-    if (!actual) throw noEncontrado('Solicitud de autorización no encontrada');
-    if (actual.estado === 'pendiente') throw new ErrorApp(409, 'El dueño todavía no aprueba la solicitud', 'SOLICITUD_PENDIENTE');
-    if (actual.estado === 'rechazada') throw new ErrorApp(403, `El dueño rechazó la solicitud${actual.motivoRechazo ? `: ${actual.motivoRechazo}` : ''}`, 'SOLICITUD_RECHAZADA');
-    if (vencida(actual)) throw new ErrorApp(409, 'La autorización ya venció: pídela de nuevo', 'SOLICITUD_VENCIDA');
-    throw new ErrorApp(403, 'Esa autorización no corresponde a esta operación (cambió algún dato o ya se usó): pídela de nuevo', 'SOLICITUD_NO_CORRESPONDE');
-  }
-  return { id: s.resueltaPor, nombre: s.resueltaPorNombre, rol: 'dueno', solicitud: s._id, remota: true };
+  const uso = { solicitud, permiso, sucursal, solicitante, operacion };
+  const s = await SolicitudAutorizacion.findOne(filtroUso(uso)).select('resueltaPor resueltaPorNombre').lean();
+  if (!s) throw await errorDeUso(solicitud);
+  return { id: s.resueltaPor, nombre: s.resueltaPorNombre, rol: 'dueno', solicitud: s._id, remota: true, uso };
 }
 
-module.exports = { crear, obtener, pendientes, aprobar, rechazar, retirar, consumir, huellaDe, TIPOS, MINUTOS_PARA_RESPONDER, MINUTOS_PARA_USAR };
+// Gasta las aprobaciones a distancia (cada permiso una sola vez). Llamar DENTRO de la transacción de la operación.
+async function confirmarUso(autorizadores, session) {
+  for (const a of [].concat(autorizadores)) {
+    if (!a?.remota) continue;
+    const s = await SolicitudAutorizacion.findOneAndUpdate(filtroUso(a.uso), { $set: { estado: 'usada', usadaEn: new Date() }, $push: { consumidos: a.uso.permiso } }, { new: true, session }).lean();
+    if (!s) throw await errorDeUso(a.uso.solicitud);
+  }
+}
+
+module.exports = { crear, obtener, pendientes, aprobar, rechazar, retirar, consumir, confirmarUso, huellaDe, TIPOS, MINUTOS_PARA_RESPONDER, MINUTOS_PARA_USAR };

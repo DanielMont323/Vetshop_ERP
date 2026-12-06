@@ -16,6 +16,8 @@ export default function PedirADistancia({ tipo, datos, alAprobar, deshabilitado 
   const [solicitud, setSolicitud] = useState(null);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [usando, setUsando] = useState(false);
+  const [fallo, setFallo] = useState(false); // aprobada, pero la operación no se pudo registrar
   const ref = useRef(null);
   const usada = useRef(null);
   const pendiente = useRef(null);
@@ -35,12 +37,28 @@ export default function PedirADistancia({ tipo, datos, alAprobar, deshabilitado 
     return () => clearInterval(t);
   }, [solicitud?.id, solicitud?.estado]);
 
-  // Aprobada: se usa una sola vez
+  // Repite la operación con la aprobación y luego revisa si quedó usada. Si no (faltó un dato, no hay
+  // efectivo, otra sesión…), lo dice aquí y deja reintentar mientras la aprobación siga vigente.
+  const usar = async id => {
+    setUsando(true);
+    setFallo(false);
+    try {
+      await alAprobarRef.current({ solicitud: id });
+    } catch { /* la ventana ya mostró su error */ }
+    try {
+      const s = (await autorizacionesAPI.obtener(id)).data.datos;
+      setSolicitud(s);
+      setFallo(s.estado === 'aprobada');
+    } catch { /* sin conexión: se queda como está */ }
+    setUsando(false);
+  };
+
+  // Aprobada: se usa en cuanto llega
   useEffect(() => {
     if (solicitud?.estado === 'aprobada' && usada.current !== solicitud.id) {
       usada.current = solicitud.id;
       pendiente.current = null;
-      alAprobarRef.current({ solicitud: solicitud.id });
+      usar(solicitud.id);
     }
     if (solicitud && solicitud.estado !== 'pendiente') pendiente.current = null;
   }, [solicitud]);
@@ -73,6 +91,7 @@ export default function PedirADistancia({ tipo, datos, alAprobar, deshabilitado 
   const retirar = async () => {
     const id = solicitud?.id;
     setSolicitud(null);
+    setFallo(false);
     pendiente.current = null;
     if (id) await autorizacionesAPI.retirar(id).catch(() => {});
   };
@@ -93,7 +112,13 @@ export default function PedirADistancia({ tipo, datos, alAprobar, deshabilitado 
               <button type="button" onClick={retirar} className="flex items-center gap-1 text-xs text-slate-600 hover:text-slate-900"><X size={14} aria-hidden="true" /> Retirar</button>
             </p>
           )}
-          {estado === 'aprobada' && <p className="font-medium text-emerald-800">Aprobada por {solicitud.resueltaPorNombre}.</p>}
+          {estado === 'aprobada' && !fallo && <p className="font-medium text-emerald-800">Aprobada por {solicitud.resueltaPorNombre}. {usando ? 'Registrando…' : ''}</p>}
+          {estado === 'aprobada' && fallo && (
+            <div role="alert" className="space-y-1">
+              <p className="font-medium text-red-700">{solicitud.resueltaPorNombre} la aprobó, pero no se pudo registrar (revisa el mensaje de error). Corrige y reintenta; la aprobación sigue vigente hasta las {formatearFecha(solicitud.vence, true).split(' ').pop()} si no cambias los datos.</p>
+              <button type="button" onClick={() => usar(solicitud.id)} disabled={usando} className="rounded border border-emerald-600 px-2 py-1 text-xs font-medium text-emerald-800 disabled:opacity-50">{usando ? 'Registrando…' : 'Reintentar'}</button>
+            </div>
+          )}
           {estado === 'usada' && <p className="font-medium text-emerald-800">Autorizada por {solicitud.resueltaPorNombre}.</p>}
           {estado === 'rechazada' && <p className="font-medium text-red-700">El dueño la rechazó{solicitud.motivoRechazo ? `: ${solicitud.motivoRechazo}` : ''}.</p>}
           {estado === 'vencida' && <p className="font-medium text-red-700">La solicitud venció sin respuesta.</p>}
@@ -101,7 +126,7 @@ export default function PedirADistancia({ tipo, datos, alAprobar, deshabilitado 
           <p className="text-xs text-slate-600">{solicitud.titulo}: {solicitud.detalle.join(' · ')}</p>
           {estado === 'pendiente' && <p className="text-xs text-slate-500">No cambies los datos mientras esperas. Vence a las {formatearFecha(solicitud.vence, true).split(' ').pop()}.</p>}
           {['rechazada', 'vencida', 'retirada', 'aprobada', 'usada'].includes(estado) && (
-            <button type="button" onClick={() => setSolicitud(null)} className="text-xs text-amber-900 underline">Pedir de nuevo</button>
+            <button type="button" onClick={() => { setSolicitud(null); setFallo(false); }} className="text-xs text-amber-900 underline">Pedir de nuevo</button>
           )}
         </div>
       )}

@@ -186,6 +186,27 @@ describe('otras operaciones', () => {
     expect(r.status).toBe(201);
   });
 
+  test('si la operación falla después de aprobada (sin efectivo), la aprobación no se gasta y sirve al reintentar', async () => {
+    const turno = (await api().get('/api/turnos/actual').set(h.auth(cajero2.token, A))).body.datos; // caja 2, fondo $0
+    const cuerpo = { tipo: 'retiro', monto: 10000, motivo: 'Agua' };
+    const s = await pedir(cajero2, 'turno.retiro', { id: turno.id, ...cuerpo });
+    await aprobar(s.body.datos.id);
+    const retirar = () => api().post(`/api/turnos/${turno.id}/retiros`).set(h.auth(cajero2.token, A)).send({ ...cuerpo, autorizacion: { solicitud: s.body.datos.id } });
+
+    const sinEfectivo = await retirar();
+    expect(sinEfectivo.status).toBe(409);
+    expect(sinEfectivo.body.codigo).toBe('EFECTIVO_INSUFICIENTE');
+    const sigue = await SolicitudAutorizacion.findById(s.body.datos.id).lean();
+    expect(sigue.estado).toBe('aprobada');
+    expect(sigue.consumidos).toEqual([]);
+
+    // Entra efectivo (una venta) y el reintento con la misma aprobación pasa, una sola vez
+    expect((await cobrar(cajero2, { claveOperacion: randomUUID(), partidas: [{ producto: String(collar._id), cantidad: 1 }], pagos: [{ metodo: 'efectivo', monto: 14900 }] })).status).toBe(201);
+    expect((await retirar()).status).toBe(201);
+    expect((await SolicitudAutorizacion.findById(s.body.datos.id).lean()).estado).toBe('usada');
+    expect((await retirar()).body.codigo).toBe('SOLICITUD_NO_CORRESPONDE');
+  });
+
   test('la validación acepta { solicitud } y sigue pidiendo usuario y PIN en persona', async () => {
     const malo = await api().post('/api/inventario/ajustes').set(h.auth(almacen.token, A)).send({ tipo: 'salida', producto: String(collar._id), cantidad: 1, motivo: 'merma', autorizacion: { solicitud: 'x' } });
     expect(malo.status).toBe(400);

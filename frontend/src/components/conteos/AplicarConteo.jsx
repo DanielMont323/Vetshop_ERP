@@ -45,7 +45,7 @@ export default function AplicarConteo({ conteo, alCerrar, alAplicar }) {
         <p className="text-sm text-slate-600">Se registrará una salida o entrada por cada lote con diferencia (motivo «Conteo físico»). No se puede deshacer.</p>
         <fieldset disabled={enviando} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-          <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+          <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
           <PedirADistancia tipo="conteo.aplicar" datos={() => ({ id: conteo.id, noContadosEnCero: enCero })} alAprobar={a => enviar(null, a)} deshabilitado={r.pendientes > 0 && !enCero} />
         </fieldset>
         <div className="flex justify-end gap-3">

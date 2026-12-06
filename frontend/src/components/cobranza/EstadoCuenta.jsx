@@ -162,7 +162,7 @@ function CancelarAbono({ abono, alCerrar, alCancelar }) {
           <input className="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="Motivo" aria-label="Motivo" value={motivo} onChange={e => setMotivo(e.target.value)} required minLength={3} maxLength={300} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded-lg border border-slate-300 px-3 py-2" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
             <PedirADistancia tipo="abono.cancelar" datos={() => ({ id: abono.id, motivo: motivo.trim() })} alAprobar={a => enviar(null, a)} />
           </div>
         </fieldset>
