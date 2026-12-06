@@ -5,6 +5,7 @@ import { useAutorizaciones } from '../contexts/AutorizacionesContext';
 import { useDialogo } from '../contexts/DialogoContext';
 import { autorizacionesAPI, mensajeDeError } from '../services/api';
 import { formatearFecha } from '../utils/formato';
+import HistorialAutorizaciones from '../components/autorizacion/HistorialAutorizaciones';
 
 const hora = f => formatearFecha(f, true).split(' ').pop();
 
@@ -74,6 +75,7 @@ function Solicitud({ s, alResolver }) {
 // Lo que cajeros y almacén piden al dueño cuando él no está en la sucursal
 export default function Autorizaciones() {
   const { pendientes, recargar, setRapido } = useAutorizaciones();
+  const [vista, setVista] = useState('pendientes');
 
   useEffect(() => {
     setRapido(true);
@@ -84,6 +86,18 @@ export default function Autorizaciones() {
   return (
     <div className="max-w-2xl space-y-4">
       <h1 className="flex items-center gap-2 text-xl font-semibold"><ShieldCheck aria-hidden="true" /> Autorizaciones</h1>
+      <div className="flex gap-1 border-b border-slate-200" role="tablist">
+        {[['pendientes', `Pendientes${pendientes.length ? ` (${pendientes.length})` : ''}`], ['historial', 'Historial']].map(([k, texto]) => (
+          <button
+            key={k} type="button" role="tab" aria-selected={vista === k} onClick={() => setVista(k)}
+            className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${vista === k ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+          >
+            {texto}
+          </button>
+        ))}
+      </div>
+      {vista === 'historial' ? <HistorialAutorizaciones /> : (
+      <>
       <p className="text-sm text-slate-600">
         Lo que te piden desde las sucursales cuando no estás. Revisa los datos y autoriza con tu PIN; cada autorización sirve una
         sola vez y solo para esa operación.
@@ -94,6 +108,8 @@ export default function Autorizaciones() {
         <ul className="space-y-3">
           {pendientes.map(s => <Solicitud key={s.id} s={s} alResolver={recargar} />)}
         </ul>
+      )}
+      </>
       )}
     </div>
   );
