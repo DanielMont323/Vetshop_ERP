@@ -57,7 +57,7 @@ function Solicitud({ s, alResolver }) {
       </div>
       <form onSubmit={aprobar} className="flex flex-wrap items-center gap-2">
         <input
-          type="password" inputMode="numeric" autoComplete="off" required placeholder="Tu PIN" aria-label={`Tu PIN para autorizar: ${s.titulo}`}
+          type="password" inputMode="numeric" autoComplete="one-time-code" data-1p-ignore data-lpignore="true" required placeholder="Tu PIN" aria-label={`Tu PIN para autorizar: ${s.titulo}`}
           value={pin} onChange={e => setPin(e.target.value)} disabled={enviando}
           className="w-28 rounded-lg border border-slate-300 px-3 py-2"
         />

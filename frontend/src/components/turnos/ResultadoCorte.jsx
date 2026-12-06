@@ -79,7 +79,7 @@ export default function ResultadoCorte({ turno, alCerrar }) {
           <textarea className="w-full rounded border border-slate-300 px-2 py-1" rows={2} placeholder="¿Qué pasó?" aria-label="Justificación" value={justificacion} onChange={e => setJustificacion(e.target.value)} required minLength={5} maxLength={500} />
           <div className="grid sm:grid-cols-[1fr_8rem_auto] gap-2">
             <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
             <button type="submit" disabled={enviando} className="rounded-lg bg-emerald-600 text-white px-4 py-1.5 hover:bg-emerald-700 disabled:opacity-60">Cerrar turno</button>
           </div>
           <PedirADistancia tipo="turno.cerrar" datos={() => ({ id: turno.id, justificacion: justificacion.trim() })} alAprobar={a => cerrar(null, a)} />

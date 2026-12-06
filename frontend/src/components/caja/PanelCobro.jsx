@@ -64,7 +64,7 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
   // A distancia: una sola solicitud cubre el descuento y el crédito
   const cobrarAutorizado = autorizacion => {
     if (errorSinPin || cobrando) return;
-    alCobrar(armarPagos(), pideAutorizacion ? autorizacion : undefined, creditoConPin ? autorizacion : undefined);
+    return alCobrar(armarPagos(), pideAutorizacion ? autorizacion : undefined, creditoConPin ? autorizacion : undefined);
   };
 
   const cobrar = () => {
@@ -143,7 +143,7 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
             <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               <p className="sm:col-span-2 text-sm text-amber-900">La venta tiene descuento: autoriza el dueño</p>
               <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={autorizador} onChange={e => setAutorizador(e.target.value)} autoComplete="off" />
-              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" />
+              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
             </div>
           )}
 
@@ -153,7 +153,7 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
                 {creditoPendiente.mensaje}. Saldo {formatearDinero(creditoPendiente.saldo)} · vencido {formatearDinero(creditoPendiente.vencido)} · límite {formatearDinero(creditoPendiente.limite)}
               </p>
               <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño para el crédito" value={autorizadorCredito} onChange={e => setAutorizadorCredito(e.target.value)} autoComplete="off" />
-              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el crédito" value={pinCredito} onChange={e => setPinCredito(e.target.value)} autoComplete="off" />
+              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el crédito" value={pinCredito} onChange={e => setPinCredito(e.target.value)} autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
             </div>
           )}
 

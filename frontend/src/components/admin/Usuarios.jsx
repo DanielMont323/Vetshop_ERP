@@ -144,7 +144,7 @@ function FormularioUsuario({ usuario, sucursales, alCerrar, alGuardar }) {
           )}
           {!usuario && usaPin && (
             <label className="block text-sm"><span className="font-medium">PIN de autorización (4 a 6 dígitos, opcional)</span>
-              <input type="password" inputMode="numeric" className={campo} value={f.pin} onChange={e => setF({ ...f, pin: e.target.value })} pattern="\d{4,6}" autoComplete="off" /></label>
+              <input type="password" inputMode="numeric" className={campo} value={f.pin} onChange={e => setF({ ...f, pin: e.target.value })} pattern="\d{4,6}" autoComplete="one-time-code" data-1p-ignore data-lpignore="true" /></label>
           )}
           {usuario && (
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.activo} onChange={e => setF({ ...f, activo: e.target.checked })} /> Activo (desactivarlo cierra sus sesiones)</label>

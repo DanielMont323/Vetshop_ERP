@@ -123,7 +123,7 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
             <input className="w-full rounded border border-slate-300 px-2 py-1" placeholder="¿Qué pasó?" aria-label="Nota de la diferencia" value={nota} onChange={e => setNota(e.target.value)} required minLength={3} />
             <div className="grid sm:grid-cols-[1fr_8rem_auto] gap-2">
               <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
               <button type="submit" disabled={ocupado} className="rounded-lg bg-amber-600 text-white px-4 py-1 hover:bg-amber-700 disabled:opacity-60">Autorizar diferencia</button>
             </div>
             <PedirADistancia tipo="traspaso.diferencia" datos={() => ({ id: t.id, nota: nota.trim() })} alAprobar={a => autorizar(null, a)} />

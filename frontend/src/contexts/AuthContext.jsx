@@ -38,6 +38,18 @@ export function AuthProvider({ children }) {
       .finally(() => setCargando(false));
   }, [aplicarPerfil]);
 
+  // La sesión se guarda una vez por navegador: si en otra pestaña se entra con otro usuario o se sale,
+  // esta pestaña se recarga (si no, seguiría mostrando al usuario anterior mientras opera con el nuevo).
+  // Si otra pestaña cambia de sucursal, esta también la cambia (las peticiones ya usan la nueva).
+  useEffect(() => {
+    const alCambiar = e => {
+      if (e.key === CLAVE_TOKEN && e.newValue !== e.oldValue) window.location.reload();
+      else if (e.key === CLAVE_SUCURSAL) setSucursalActivaState(e.newValue);
+    };
+    window.addEventListener('storage', alCambiar);
+    return () => window.removeEventListener('storage', alCambiar);
+  }, []);
+
   const iniciarSesion = useCallback(
     async (nombreUsuario, password) => {
       const res = await authAPI.login({ usuario: nombreUsuario, password });

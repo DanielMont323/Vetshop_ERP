@@ -77,7 +77,7 @@ export default function GastoCaja({ turnoId, alCerrar, alRegistrar }) {
                   Pasa del tope sin PIN (quedan {formatearDinero(pidePin.disponible ?? 0)} de {formatearDinero(pidePin.tope ?? config.topeGastoSinPin)}): autoriza el dueño.
                 </p>
                 <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} autoComplete="off" />
-                <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" />
+                <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
                 <PedirADistancia tipo="turno.retiro" datos={() => ({ id: turnoId, ...datosGasto() })} alAprobar={a => enviar(null, a)} deshabilitado={!concepto || !centavos || Number.isNaN(centavos)} />
               </div>
             )}

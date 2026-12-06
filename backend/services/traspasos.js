@@ -13,7 +13,7 @@ const { conTransaccion } = require('../helpers/transaccion');
 const { conAlcance, conAlcanceMultiple, sucursalDeEscritura } = require('../helpers/alcance');
 const { solicitudInvalida, noEncontrado, conflicto } = require('../helpers/errores');
 const inventario = require('./inventario');
-const { verificarPin } = require('./autorizaciones');
+const { verificarPin, confirmarUso } = require('./autorizaciones');
 const auditoria = require('./auditoria');
 
 const SERIE_TRASPASO = 'T';
@@ -145,6 +145,7 @@ async function autorizarDiferencia(alcance, actor, id, { nota, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
   const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal, solicitante: actor._id, operacion: { tipo: 'traspaso.diferencia', datos: { id, nota } } });
   return conTransaccion(async session => {
+    await confirmarUso(autorizador, session);
     const traspaso = await Traspaso.findOne(conAlcanceMultiple({ _id: aId(id) }, { ...alcance, sucursalActiva: sucursal }, CAMPOS)).session(session);
     if (!traspaso) throw noEncontrado('Traspaso no encontrado');
     if (traspaso.estado !== 'con_diferencia') throw conflicto('Ese traspaso no tiene diferencia por autorizar', 'SIN_DIFERENCIA');

@@ -91,7 +91,7 @@ export function MiPin() {
         </label>
         <label className="block">
           <span className="text-sm font-medium">PIN nuevo (4 a 6 dígitos)</span>
-          <input type="password" inputMode="numeric" className={campo} value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" required />
+          <input type="password" inputMode="numeric" className={campo} value={pin} onChange={e => setPin(e.target.value)} autoComplete="one-time-code" data-1p-ignore data-lpignore="true" required />
         </label>
         <button type="submit" disabled={enviando} className="rounded-lg bg-emerald-600 text-white font-medium px-4 py-2 hover:bg-emerald-700 disabled:opacity-60">Guardar PIN</button>
       </form>

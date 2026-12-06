@@ -69,4 +69,8 @@ async function verificarPin({ usuario: nombreUsuario, pin, permiso, sucursal, so
   return { id: autorizador._id, nombre: autorizador.nombre, rol: autorizador.rol };
 }
 
-module.exports = { verificarPin, MAX_INTENTOS_PIN, MINUTOS_BLOQUEO_PIN };
+// Gasta, dentro de la transacción de la operación, las aprobaciones a distancia que devolvió verificarPin
+// (las autorizaciones en persona no necesitan nada). Si la operación falla, la aprobación sigue vigente.
+const confirmarUso = (autorizadores, session) => require('./solicitudesAutorizacion').confirmarUso(autorizadores, session);
+
+module.exports = { verificarPin, confirmarUso, MAX_INTENTOS_PIN, MINUTOS_BLOQUEO_PIN };
