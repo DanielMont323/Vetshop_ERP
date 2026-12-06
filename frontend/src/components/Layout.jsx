@@ -4,6 +4,7 @@ import { KeyRound, LogOut, Menu, PawPrint, Store, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import MenuNavegacion from './MenuNavegacion';
 import CampanaAutorizaciones from './autorizacion/CampanaAutorizaciones';
+import CampanaAvisos from './CampanaAvisos';
 import { AutorizacionesProvider } from '../contexts/AutorizacionesContext';
 
 const NOMBRES_ROL = {
@@ -115,6 +116,7 @@ export default function Layout() {
 
           <div className="ml-auto lg:ml-0 flex items-center gap-1">
             <CampanaAutorizaciones />
+            <CampanaAvisos />
             <SelectorSucursal />
           </div>
 

@@ -26,6 +26,8 @@ const PERMISOS = [
   'inventario:salidas',
   'recepcion:registrar',
   'traspasos:gestionar',
+  // Ver y recibir los traspasos que llegan a su sucursal (cajero)
+  'traspasos:recibir',
   'conteo_fisico:capturar',
   'conteo_fisico:aplicar',
   // Cadena de frío
@@ -63,7 +65,8 @@ const PERMISOS = [
 const MATRIZ = {
   cajero: [
     'ventas:cobrar', 'ventas:ver_propias_del_dia', 'ventas:clientes_registrados', 'existencias:ver', 'corte:capturar_conteo', 'catalogo:ver', 'recetas:capturar',
-    'credito:vender', 'cobranza:registrar_abono', 'cadena_frio:capturar', 'facturacion:emitir', 'clientes:registrar'
+    'credito:vender', 'cobranza:registrar_abono', 'cadena_frio:capturar', 'facturacion:emitir', 'clientes:registrar',
+    'traspasos:recibir'
   ],
   almacen: [
     'inventario:entradas',

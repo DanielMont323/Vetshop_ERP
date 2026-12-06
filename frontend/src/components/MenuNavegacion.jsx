@@ -19,7 +19,7 @@ export function useSecciones() {
     puede('recetas:capturar') && ['/recetas', 'Recetas', FileText],
     puede('existencias:ver') && ['/existencias', 'Existencias', Boxes],
     puede('recepcion:registrar') && ['/compras', 'Recepción', Truck],
-    puede('traspasos:gestionar') && ['/traspasos', 'Traspasos', ArrowLeftRight],
+    (puede('traspasos:gestionar') || puede('traspasos:recibir')) && ['/traspasos', 'Traspasos', ArrowLeftRight],
     puede('conteo_fisico:capturar') && ['/conteos', 'Conteo', ClipboardList],
     puede('cadena_frio:capturar') && ['/cadena-frio', 'Frío', Thermometer],
     puede('recepcion:registrar') && ['/proveedores', 'Proveedores', Users],

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
@@ -14,10 +15,19 @@ const VISTAS = [
   ['recibidos', 'Recibidos', { direccion: 'recibidos' }],
   ['todos', 'Todos', {}]
 ];
+// El cajero solo ve lo que llega a su sucursal
+const VISTAS_RECIBE = ['porRecibir', 'recibidos'];
 
-// Traspasos de la sucursal activa (como origen o destino).
+// Traspasos de la sucursal activa (como origen o destino). ?id=… abre uno (desde un aviso).
 export default function Traspasos() {
-  const { sucursalActiva } = useAuth();
+  const { usuario, sucursalActiva, elegirSucursal, puede } = useAuth();
+  const gestiona = puede('traspasos:gestionar');
+  const vistas = gestiona ? VISTAS : VISTAS.filter(v => VISTAS_RECIBE.includes(v[0]));
+  const [params, setParams] = useSearchParams();
+  const abrirId = params.get('id');
+  // Desde un aviso: se cambia a la sucursal donde se puede abrir el traspaso (destino u origen)
+  const abrirEn = (params.get('en') || '').split(',').find(id => usuario.sucursales.some(s => s.id === id));
+  const listo = !abrirId || !abrirEn || abrirEn === sucursalActiva;
   const [vista, setVista] = useState('porRecibir');
   const [lista, setLista] = useState([]);
   const [nuevo, setNuevo] = useState(false);
@@ -37,14 +47,26 @@ export default function Traspasos() {
     cargar();
   }, [cargar, sucursalActiva]);
 
+  useEffect(() => {
+    if (abrirEn && abrirEn !== sucursalActiva) elegirSucursal(abrirEn);
+  }, [abrirEn, sucursalActiva, elegirSucursal]);
+
+  useEffect(() => {
+    if (!abrirId || !listo) return;
+    traspasosAPI.obtener(abrirId)
+      .then(r => setDetalle(r.data.datos))
+      .catch(e => toast.error(mensajeDeError(e, 'No se encontró el traspaso (¿estás en la sucursal correcta?)')))
+      .finally(() => setParams({}, { replace: true }));
+  }, [abrirId, listo, setParams]);
+
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-semibold mr-auto">Traspasos</h2>
-        <button type="button" onClick={() => setNuevo(true)} className="flex items-center gap-1 rounded-lg bg-emerald-600 text-white px-3 py-2 hover:bg-emerald-700"><Plus size={18} /> Nuevo traspaso</button>
+        {gestiona && <button type="button" onClick={() => setNuevo(true)} className="flex items-center gap-1 rounded-lg bg-emerald-600 text-white px-3 py-2 hover:bg-emerald-700"><Plus size={18} /> Nuevo traspaso</button>}
       </div>
       <div className="flex flex-wrap gap-2" role="tablist">
-        {VISTAS.map(([v, texto]) => (
+        {vistas.map(([v, texto]) => (
           <button key={v} type="button" role="tab" aria-selected={vista === v} onClick={() => setVista(v)}
             className={`rounded-lg px-3 py-1.5 text-sm border ${vista === v ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-slate-300'}`}>{texto}</button>
         ))}

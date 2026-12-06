@@ -15,6 +15,9 @@ const { solicitudInvalida, noEncontrado, conflicto } = require('../helpers/error
 const inventario = require('./inventario');
 const { verificarPin, confirmarUso } = require('./autorizaciones');
 const auditoria = require('./auditoria');
+const avisos = require('./avisos');
+const { baseATexto } = require('../helpers/cantidades');
+const { formatearLocal } = require('../helpers/fechas');
 
 const SERIE_TRASPASO = 'T';
 const CAMPOS = ['origen', 'destino'];
@@ -24,6 +27,17 @@ function faltantes(traspaso) {
   return traspaso.partidas.flatMap(p => p.lotes
     .filter(l => (l.recibido ?? 0) < l.enviado)
     .map(l => ({ sku: p.sku, nombre: p.nombre, unidad: p.unidad, lote: l.lote || null, faltante: l.enviado - (l.recibido ?? 0) })));
+}
+
+const cantidadTexto = (cantidad, unidad) => (unidad === 'kg' ? `${baseATexto(cantidad, unidad)} kg` : `${cantidad} pz`);
+// El enlace dice en qué sucursales se puede abrir (destino y origen): la pantalla cambia a la primera del usuario
+const enlace = t => `/traspasos?id=${t._id}&en=${t.destino},${t.origen}`;
+
+// "3 pz Croquetas 20 kg" por partida (máximo 8 líneas)
+function resumenPartidas(partidas, campo = 'cantidad') {
+  const lineas = partidas.slice(0, 8).map(p => `${cantidadTexto(campo === 'cantidad' ? p.cantidad : p.lotes.reduce((s, l) => s + (l.recibido ?? 0), 0), p.unidad)} ${p.nombre}`);
+  if (partidas.length > 8) lineas.push(`… y ${partidas.length - 8} productos más`);
+  return lineas;
 }
 
 const publico = t => ({
@@ -82,6 +96,16 @@ async function enviar(alcance, actor, { destino: destinoId, partidas, observacio
       }],
       { session }
     );
+    await avisos.crear(
+      {
+        tipo: 'traspaso.enviado',
+        titulo: `Mercancía en camino: T-${traspaso.folio} de ${sOrigen.nombre} a ${sDestino.nombre}`,
+        detalle: [`Envió ${actor.nombre} el ${formatearLocal(fecha, 'dd/MM/yyyy HH:mm')}`, ...resumenPartidas(filas)],
+        enlace: enlace(traspaso), sucursal: sDestino._id, entidad: { modelo: 'Traspaso', id: traspaso._id },
+        roles: ['cajero', 'almacen'], excluir: actor._id
+      },
+      session
+    );
     return publico(traspaso.toObject());
   });
 }
@@ -136,6 +160,21 @@ async function recibir(alcance, actor, id, { recibidos, observaciones }) {
         session
       );
     }
+    const falta = faltantes(traspaso);
+    await avisos.crear(
+      {
+        tipo: completo ? 'traspaso.recibido' : 'traspaso.con_diferencia',
+        titulo: `${completo ? 'Recibido completo' : 'Recibido con diferencia'}: T-${traspaso.folio} en ${traspaso.destinoNombre}`,
+        detalle: [
+          `Recibió ${actor.nombre} el ${formatearLocal(fecha, 'dd/MM/yyyy HH:mm')} (enviado desde ${traspaso.origenNombre})`,
+          ...(completo ? [] : falta.slice(0, 8).map(f => `Faltó ${cantidadTexto(f.faltante, f.unidad)} ${f.nombre}${f.lote ? ` (lote ${f.lote})` : ''}`)),
+          ...(observaciones ? [`Nota: ${observaciones}`] : [])
+        ],
+        enlace: enlace(traspaso), sucursal: traspaso.origen, entidad: { modelo: 'Traspaso', id: traspaso._id },
+        roles: ['almacen'], excluir: actor._id
+      },
+      session
+    );
     return publico(traspaso.toObject());
   });
 }
@@ -172,6 +211,16 @@ async function cancelar(alcance, actor, id, motivo) {
     traspaso.cancelacion = { usuario: actor._id, motivo, fecha };
     await traspaso.save({ session });
     await auditoria.registrar({ usuario: actor._id, accion: 'traspaso.cancelar', entidad: 'Traspaso', entidadId: traspaso._id, sucursal: origen, motivo }, session);
+    await avisos.crear(
+      {
+        tipo: 'traspaso.cancelado',
+        titulo: `Cancelado: T-${traspaso.folio} de ${traspaso.origenNombre} a ${traspaso.destinoNombre}`,
+        detalle: [`Canceló ${actor.nombre}: ${motivo}`, 'La mercancía regresó al origen; ya no va a llegar.'],
+        enlace: enlace(traspaso), sucursal: traspaso.destino, entidad: { modelo: 'Traspaso', id: traspaso._id },
+        roles: ['cajero', 'almacen'], excluir: actor._id
+      },
+      session
+    );
     return publico(traspaso.toObject());
   });
 }
@@ -189,8 +238,9 @@ async function listar(alcance, { estado, direccion, pagina = 1, limite = 50 } = 
   return { datos: lista.map(publico), total, pagina, limite };
 }
 
-async function obtener(alcance, id) {
-  const t = await Traspaso.findOne(conAlcanceMultiple({ _id: aId(id) }, alcance, CAMPOS)).lean();
+async function obtener(alcance, id, { soloRecibidos = false } = {}) {
+  const filtro = soloRecibidos ? conAlcance({ _id: aId(id) }, alcance, 'destino') : conAlcanceMultiple({ _id: aId(id) }, alcance, CAMPOS);
+  const t = await Traspaso.findOne(filtro).lean();
   if (!t) throw noEncontrado('Traspaso no encontrado');
   return publico(t);
 }

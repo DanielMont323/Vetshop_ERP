@@ -84,6 +84,7 @@ function crearApp({ rutasOperativas = [] } = {}) {
   // Pública: autofactura de clientes (con límite de intentos por IP)
   app.use('/api/autofactura', require('./routes/autofactura'));
   app.use('/api/usuarios', autenticar, require('./routes/usuarios'));
+  app.use('/api/avisos', autenticar, require('./routes/avisos'));
   app.use('/api/sucursales', autenticar, require('./routes/sucursales'));
   app.use('/api/productos', autenticar, require('./routes/productos'));
   app.use('/api/listas-precios', autenticar, require('./routes/listasPrecios'));

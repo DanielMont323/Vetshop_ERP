@@ -67,7 +67,7 @@ describe('enviar', () => {
     expect((await enviar({ destino: String(ALM._id), partidas: [{ producto: String(med._id), cantidad: 1 }] })).status).toBe(400);
     expect((await enviar({ destino: String(CERRADA._id), partidas: [{ producto: String(med._id), cantidad: 1 }] })).status).toBe(400);
     expect((await enviar({ destino: String(TA._id), partidas: [{ producto: String(med._id), cantidad: 1 }] }, almacen, null)).status).toBe(400);
-    expect((await api(cajeroA, 'get', '/api/traspasos', TA)).status).toBe(403);
+    expect((await enviar({ destino: String(TB._id), partidas: [{ producto: String(med._id), cantidad: 1 }] }, cajeroA, TA)).status).toBe(403);
   });
 });
 
