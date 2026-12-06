@@ -11,7 +11,8 @@ import PedirADistancia from '../autorizacion/PedirADistancia';
 // Con diferencia: autorizar con PIN del dueño.
 export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar }) {
   const { pedirTexto } = useDialogo();
-  const { sucursalActiva } = useAuth();
+  const { sucursalActiva, puede } = useAuth();
+  const gestiona = puede('traspasos:gestionar');
   const [t, setT] = useState(inicial);
   const [recibidos, setRecibidos] = useState(() => inicial.partidas.map(p => p.lotes.map(l => baseATexto(l.enviado, p.unidad))));
   const [obs, setObs] = useState('');
@@ -117,7 +118,10 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
 
         {t.estado === 'en_transito' && !soyDestino && <p className="text-sm text-slate-500">Lo recibe {t.destino.nombre} desde su sucursal.</p>}
 
-        {t.estado === 'con_diferencia' && (
+        {t.estado === 'con_diferencia' && !gestiona && (
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Faltó mercancía: el dueño ya recibió el aviso y la revisa.</p>
+        )}
+        {t.estado === 'con_diferencia' && gestiona && (
           <form onSubmit={autorizar} className="rounded-lg bg-amber-50 p-3 space-y-2">
             <p className="text-sm text-amber-900">Faltó mercancía: {t.faltantes.map(f => `${f.nombre} ${f.lote ? `(${f.lote})` : ''}: ${formatearCantidad(f.faltante, f.unidad)}`).join('; ')}</p>
             <input className="w-full rounded border border-slate-300 px-2 py-1" placeholder="¿Qué pasó?" aria-label="Nota de la diferencia" value={nota} onChange={e => setNota(e.target.value)} required minLength={3} />
@@ -132,7 +136,7 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
         {t.diferencia && <p className="text-sm">Diferencia autorizada por {t.diferencia.autorizadoPorNombre}: {t.diferencia.nota}</p>}
 
         <div className="flex justify-end gap-3">
-          {t.estado === 'en_transito' && soyOrigen && (
+          {t.estado === 'en_transito' && soyOrigen && gestiona && (
             <button type="button" onClick={cancelar} disabled={ocupado} className="mr-auto rounded-lg border border-red-300 text-red-700 px-4 py-2 hover:bg-red-50">Cancelar traspaso</button>
           )}
           <button type="button" onClick={alCerrar} className="rounded-lg border border-slate-300 px-4 py-2">Cerrar</button>

@@ -75,7 +75,7 @@ export default function App() {
             <Route path="/ventas" element={<Protegida permisos={['ventas:ver_todas','ventas:ver_propias_del_dia']}><VentasDia /></Protegida>} />
             <Route path="/recetas" element={<Protegida permisos={['recetas:capturar']}><Recetas /></Protegida>} />
             <Route path="/corte" element={<Protegida permisos={['corte:capturar_conteo','turnos:ver_todos']}><Corte /></Protegida>} />
-            <Route path="/traspasos" element={<Protegida permisos={['traspasos:gestionar']}><Traspasos /></Protegida>} />
+            <Route path="/traspasos" element={<Protegida permisos={['traspasos:gestionar', 'traspasos:recibir']}><Traspasos /></Protegida>} />
             <Route path="/reportes" element={<Protegida permisos={['reportes:ver']}><Reportes /></Protegida>} />
             <Route path="/cobranza" element={<Protegida permisos={['cobranza:ver','cobranza:registrar_abono']}><Cobranza /></Protegida>} />
             <Route path="/cuentas-por-pagar" element={<Protegida permisos={['cuentas_pagar:gestionar']}><CuentasPorPagar /></Protegida>} />

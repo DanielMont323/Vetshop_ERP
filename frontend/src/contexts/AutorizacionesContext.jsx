@@ -8,7 +8,7 @@ const CADA_MS = 15000;
 const CADA_MS_RAPIDO = 5000;
 const AutorizacionesContext = createContext({ pendientes: [], recargar: () => {}, setRapido: () => {} });
 
-function avisar() {
+export function avisar() {
   try {
     navigator.vibrate?.([200, 100, 200]);
     const Ctx = window.AudioContext || window.webkitAudioContext;

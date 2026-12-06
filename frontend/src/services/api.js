@@ -315,6 +315,13 @@ export const reportesAPI = {
   excel: params => api.get('/reportes/ventas.xlsx', { params, responseType: 'blob', timeout: 60000 })
 };
 
+// Avisos (campanita): traspasos en camino, recibidos…
+export const avisosAPI = {
+  mios: () => api.get('/avisos', { sinSucursal: true }),
+  leido: id => api.post(`/avisos/${id}/leido`, null, { sinSucursal: true }),
+  todosLeidos: () => api.post('/avisos/leidos', null, { sinSucursal: true })
+};
+
 // Autorización a distancia: el cajero pide, el dueño aprueba desde su sesión con su PIN
 export const autorizacionesAPI = {
   pedir: (tipo, datos) => api.post('/autorizaciones', { tipo, datos }),

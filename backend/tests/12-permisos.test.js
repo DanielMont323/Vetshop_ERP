@@ -9,7 +9,7 @@ test('los 4 roles del plan', () => {
 test('cajero: vender (también a crédito), recibir abonos, ver sus ventas del día, existencias, conteo de corte, catálogo, recetas, temperaturas, facturar, registrar clientes', () => {
   expect([...MATRIZ.cajero].sort()).toEqual([
     'cadena_frio:capturar', 'catalogo:ver', 'clientes:registrar', 'cobranza:registrar_abono', 'corte:capturar_conteo', 'credito:vender', 'existencias:ver',
-    'facturacion:emitir', 'recetas:capturar', 'ventas:cobrar', 'ventas:ver_propias_del_dia'
+    'facturacion:emitir', 'recetas:capturar', 'traspasos:recibir', 'ventas:cobrar', 'ventas:ver_propias_del_dia'
   ]);
 });
 
