@@ -40,7 +40,7 @@ async function perfilDe(usuario) {
     usuario: usuario.usuario,
     rol: usuario.rol,
     sucursales: await sucursalesDe(usuario),
-    permisos: permisosDe(usuario.rol)
+    permisos: permisosDe(usuario)
   };
 }
 

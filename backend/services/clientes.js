@@ -1,5 +1,6 @@
 // Clientes (globales). Consultar: catalogo:ver. Crear y modificar (incluidos lista de precios y crédito): dueño.
 const Cliente = require('../models/Cliente');
+const { soloClientesDeMostrador, esClienteDeMostrador } = require('../config/permisos');
 const { conTransaccion } = require('../helpers/transaccion');
 const { noEncontrado, solicitudInvalida } = require('../helpers/errores');
 const { normalizar } = require('../helpers/texto');
@@ -63,7 +64,8 @@ const TIPOS_NEGOCIO = ['clinica', 'veterinaria', 'petshop', 'estetica'];
  *   sinGeneral: sin «Público en general» (directorio)
  * Devuelve { datos, total, pagina, limite }. «Público en general» va primero (salvo con tipo negocio o lealtad).
  */
-async function listar({ q, activo, tipo, lealtad, conRfc, sinGeneral, pagina = 1, limite = 100 } = {}) {
+// soloMostrador: cajero sin «vendedor autorizado» (ve solo clientes tipo público sin crédito)
+async function listar({ q, activo, tipo, lealtad, conRfc, sinGeneral, pagina = 1, limite = 100 } = {}, { soloMostrador = false } = {}) {
   await publicoGeneral();
   const filtro = activo === undefined ? {} : { activo };
   if (tipo === 'negocio') filtro.tipo = { $in: TIPOS_NEGOCIO };
@@ -71,6 +73,7 @@ async function listar({ q, activo, tipo, lealtad, conRfc, sinGeneral, pagina = 1
   if (lealtad) filtro.$or = [{ 'lealtad.costales': { $gt: 0 } }, { 'lealtad.puntos': { $gt: 0 } }];
   if (conRfc) filtro.rfc = { $type: 'string' };
   if (sinGeneral) filtro.esPublicoGeneral = { $ne: true };
+  if (soloMostrador) Object.assign(filtro, { tipo: 'publico', 'credito.activo': { $ne: true } });
   const lista = await Cliente.find(filtro).collation({ locale: 'es', strength: 1 }).sort({ esPublicoGeneral: -1, nombre: 1 }).lean();
   const texto = normalizar(q || '');
   const buscable = c => normalizar([c.nombre, c.rfc, c.telefono, c.whatsapp, c.direccion, c.notas].filter(Boolean).join(' '));
@@ -79,9 +82,9 @@ async function listar({ q, activo, tipo, lealtad, conRfc, sinGeneral, pagina = 1
   return { datos: filtrados.slice(inicio, inicio + limite).map(publico), total: filtrados.length, pagina, limite };
 }
 
-async function obtener(id) {
+async function obtener(id, { soloMostrador = false } = {}) {
   const c = await Cliente.findById(id).lean();
-  if (!c) throw noEncontrado('Cliente no encontrado');
+  if (!c || (soloMostrador && !esClienteDeMostrador(c))) throw noEncontrado('Cliente no encontrado');
   return publico(c);
 }
 
@@ -126,6 +129,7 @@ async function actualizarContacto(id, cambios, actor) {
     const c = await Cliente.findById(id).session(session);
     if (!c) throw noEncontrado('Cliente no encontrado');
     if (c.esPublicoGeneral) throw solicitudInvalida('«Público en general» no tiene datos de contacto');
+    if (soloClientesDeMostrador(actor) && !esClienteDeMostrador(c)) throw noEncontrado('Cliente no encontrado');
     const antes = publico(c);
     for (const campo of CAMPOS_CONTACTO) if (cambios[campo] !== undefined) c[campo] = cambios[campo] === '' ? undefined : cambios[campo];
     if (c.isModified()) {

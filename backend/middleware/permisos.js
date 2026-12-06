@@ -10,7 +10,7 @@ function requirePermiso(...permisos) {
   }
   return (req, res, next) => {
     if (!req.user) return next(noAutenticado());
-    const faltan = permisos.filter(p => !tienePermiso(req.user.rol, p));
+    const faltan = permisos.filter(p => !tienePermiso(req.user, p));
     if (faltan.length) return next(sinPermiso(`No tienes permiso para esta acción (${faltan.join(', ')})`));
     next();
   };
