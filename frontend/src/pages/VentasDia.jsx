@@ -139,7 +139,7 @@ function CancelarVenta({ venta, alCerrar, alCancelar }) {
           <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <p className="sm:col-span-2 text-sm text-amber-900">Autorización del dueño</p>
             <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario" data-autorizacion aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" data-autorizacion aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" data-autorizacion aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
             <PedirADistancia tipo="venta.cancelar" datos={() => ({ id: venta.id, motivo: motivo.trim() })} alAprobar={a => enviar(null, a)} />
           </div>
         </fieldset>

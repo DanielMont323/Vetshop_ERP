@@ -25,7 +25,7 @@ const { publicoGeneral } = require('./clientes');
 const inventario = require('./inventario');
 const recetas = require('./recetas');
 const turnos = require('./turnos');
-const { verificarPin } = require('./autorizaciones');
+const { verificarPin, confirmarUso } = require('./autorizaciones');
 const auditoria = require('./auditoria');
 const credito = require('./credito');
 const metas = require('./metas');
@@ -202,6 +202,7 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
 
   try {
     const venta = await conTransaccion(async session => {
+      await confirmarUso([autorizador, autorizadorCredito], session);
       const cliente = await cargarCliente(datos.cliente, session);
       const fecha = new Date();
       const partidas = await armarPartidas(datos.partidas, cliente.listaPrecios, session, { sucursal, fecha });
@@ -343,6 +344,7 @@ async function cancelar(alcance, actor, id, { motivo, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
   const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cancelacion', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.cancelar', datos: { id, motivo } } });
   return conTransaccion(async session => {
+    await confirmarUso(autorizador, session);
     const fecha = new Date();
     const actual = await Venta.findOne(filtroEscritura(alcance, { _id: aId(id) })).session(session).lean();
     if (!actual) throw noEncontrado('Venta no encontrada');
@@ -400,6 +402,7 @@ async function cambiarFormaPago(alcance, actor, id, { pagos, motivo, autorizacio
   const sucursal = sucursalDeEscritura(alcance);
   const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cambio_forma_pago', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.forma_pago', datos: { id, pagos, motivo } } });
   return conTransaccion(async session => {
+    await confirmarUso(autorizador, session);
     const fecha = new Date();
     const venta = await Venta.findOne(filtroEscritura(alcance, { _id: aId(id) })).session(session).lean();
     if (!venta) throw noEncontrado('Venta no encontrada');

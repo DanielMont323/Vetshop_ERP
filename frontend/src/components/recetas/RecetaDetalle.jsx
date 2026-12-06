@@ -129,7 +129,7 @@ export default function RecetaDetalle({ receta: inicial, alCerrar, alCambiar, al
           <form onSubmit={validar} className="rounded-lg bg-amber-50 p-3 grid sm:grid-cols-[1fr_8rem_auto] gap-2 items-end">
             <p className="sm:col-span-3 text-sm text-amber-900">Validación del médico responsable</p>
             <input className="rounded border border-slate-300 px-2 py-1.5" placeholder="Usuario del médico" aria-label="Usuario del médico responsable" value={medico} onChange={e => setMedico(e.target.value)} required autoComplete="off" />
-            <input className="rounded border border-slate-300 px-2 py-1.5" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del médico" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1.5" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del médico" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
             <button type="submit" disabled={ocupado} className="rounded-lg bg-emerald-600 text-white px-4 py-1.5 hover:bg-emerald-700 disabled:opacity-60">Validar</button>
           </form>
         )}

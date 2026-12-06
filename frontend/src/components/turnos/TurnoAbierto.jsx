@@ -82,7 +82,7 @@ export default function TurnoAbierto({ turno, alCambiar, alContar }) {
           <input className={campo} inputMode="decimal" placeholder="$ monto" aria-label="Monto del retiro" value={retiro.monto} onChange={e => setRetiro({ ...retiro, monto: e.target.value })} required />
           <input className={campo} placeholder="Motivo" aria-label="Motivo del retiro" value={retiro.motivo} onChange={e => setRetiro({ ...retiro, motivo: e.target.value })} required minLength={3} maxLength={200} />
           <input className={campo} placeholder="Usuario del dueño" aria-label="Usuario del dueño para el retiro" data-autorizacion value={retiro.usuario} onChange={e => setRetiro({ ...retiro, usuario: e.target.value })} required autoComplete="off" />
-          <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el retiro" data-autorizacion value={retiro.pin} onChange={e => setRetiro({ ...retiro, pin: e.target.value })} required autoComplete="off" />
+          <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el retiro" data-autorizacion value={retiro.pin} onChange={e => setRetiro({ ...retiro, pin: e.target.value })} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
           <button type="submit" className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Retirar</button>
           <div className="sm:col-span-5">
             <PedirADistancia tipo="turno.retiro" datos={() => ({ id: turno.id, tipo: 'retiro', monto: pesosACentavos(retiro.monto), motivo: retiro.motivo.trim() })} alAprobar={a => retirar(null, a)} />

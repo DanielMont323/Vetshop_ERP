@@ -195,7 +195,7 @@ function Cancelar({ factura, alCerrar, alCancelar }) {
       <p className="text-xs text-slate-500">Las ventas de esta factura quedan libres para volver a facturarse.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <input className={campo} placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-        <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+        <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="one-time-code" data-1p-ignore data-lpignore="true" />
       </div>
     </Caja>
   );

@@ -125,7 +125,7 @@ export default function AjusteFormulario({ producto, lotes, tiposPermitidos, alT
           </label>
           <label className="block">
             <span className="text-sm">PIN</span>
-            <input className={campo} data-autorizacion type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" required />
+            <input className={campo} data-autorizacion type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value)} autoComplete="one-time-code" data-1p-ignore data-lpignore="true" required />
           </label>
           <PedirADistancia tipo="ajuste" datos={() => armar(false) || {}} alAprobar={a => enviar(null, a)} />
         </div>

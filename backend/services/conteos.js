@@ -20,7 +20,7 @@ const { importePartida, sumar } = require('../helpers/dinero');
 const { solicitudInvalida, noEncontrado, conflicto, ErrorApp } = require('../helpers/errores');
 const { tienePermiso } = require('../config/permisos');
 const inventario = require('./inventario');
-const { verificarPin } = require('./autorizaciones');
+const { verificarPin, confirmarUso } = require('./autorizaciones');
 const auditoria = require('./auditoria');
 
 const SERIE = 'CF';
@@ -203,6 +203,7 @@ async function aplicar(alcance, actor, id, { autorizacion, noContadosEnCero = fa
   const sucursal = sucursalDeEscritura(alcance);
   const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal, solicitante: actor._id, operacion: { tipo: 'conteo.aplicar', datos: { id, noContadosEnCero } } });
   const conteo = await conTransaccion(async session => {
+    await confirmarUso(autorizador, session);
     const fecha = new Date();
     const c = await ConteoFisico.findOne(filtroEscritura(alcance, { _id: aId(id) })).session(session).lean();
     if (!c) throw noEncontrado('Conteo no encontrado');
