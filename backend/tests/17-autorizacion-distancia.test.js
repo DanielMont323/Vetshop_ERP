@@ -219,3 +219,39 @@ describe('otras operaciones', () => {
     expect((await api().post('/api/autorizaciones').set(h.auth(cajero.token, A)).send({ tipo: 'ajuste' })).status).toBe(400);
   });
 });
+
+describe('historial (dueño)', () => {
+  test('lista las solicitudes del día con su estado, resumen y filtro; cajero no entra', async () => {
+    const r = await api().get('/api/autorizaciones/historial').set(h.auth(dueno.token));
+    expect(r.status).toBe(200);
+    expect(r.body.total).toBeGreaterThan(5);
+    const estados = new Set(r.body.datos.map(x => x.estado));
+    for (const e of ['usada', 'rechazada', 'vencida', 'retirada']) expect(estados).toContain(e);
+    expect(r.body.datos[0].sucursalNombre).toBeTruthy();
+    // las más nuevas primero
+    const fechas = r.body.datos.map(x => new Date(x.creada).getTime());
+    expect([...fechas].sort((a, b) => b - a)).toEqual(fechas);
+    expect(r.body.resumen.rechazada).toBeGreaterThanOrEqual(1);
+    const suma = Object.values(r.body.resumen).reduce((a, b) => a + b, 0);
+    expect(suma).toBe(r.body.total);
+
+    const rech = await api().get('/api/autorizaciones/historial?estado=rechazada').set(h.auth(dueno.token));
+    expect(rech.body.datos.length).toBe(rech.body.resumen.rechazada);
+    expect(rech.body.datos.every(x => x.estado === 'rechazada' && x.resueltaPorNombre)).toBe(true);
+
+    const venc = await api().get('/api/autorizaciones/historial?estado=vencida').set(h.auth(dueno.token));
+    expect(venc.body.datos.length).toBeGreaterThanOrEqual(1);
+    expect(venc.body.datos.every(x => x.estado === 'vencida')).toBe(true);
+
+    // con X-Sucursal B no ve las de A
+    const enB = await api().get('/api/autorizaciones/historial').set(h.auth(dueno.token, B));
+    expect(enB.body.datos.every(x => String(x.sucursal) === String(B._id))).toBe(true);
+
+    // ayer no hay nada
+    const ayer = new Date(Date.now() - 86400000 * 2).toISOString().slice(0, 10);
+    expect((await api().get(`/api/autorizaciones/historial?desde=${ayer}&hasta=${ayer}`).set(h.auth(dueno.token))).body.total).toBe(0);
+
+    expect((await api().get('/api/autorizaciones/historial').set(h.auth(cajero.token, A))).status).toBe(403);
+    expect((await api().get('/api/autorizaciones/historial?estado=borrada').set(h.auth(dueno.token))).status).toBe(400);
+  });
+});

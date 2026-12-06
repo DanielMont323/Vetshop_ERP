@@ -21,6 +21,7 @@ const { tienePermiso } = require('../config/permisos');
 const { formatear } = require('../helpers/dinero');
 const { baseATexto } = require('../helpers/cantidades');
 const { conAlcance, sucursalDeEscritura } = require('../helpers/alcance');
+const { rangoDias, diaLocal } = require('../helpers/fechas');
 const { ErrorApp, solicitudInvalida, sinPermiso, noEncontrado, conflicto } = require('../helpers/errores');
 const auditoria = require('./auditoria');
 
@@ -151,7 +152,8 @@ function publica(s) {
   return {
     id: s._id, sucursal: s.sucursal, sucursalNombre: s.sucursalNombre, solicitante: s.solicitante, solicitanteNombre: s.solicitanteNombre,
     tipo: s.tipo, titulo: s.titulo, detalle: s.detalle, estado: s.estado, vence: s.vence, creada: s.createdAt,
-    resueltaPorNombre: s.resueltaPorNombre || null, resueltaEn: s.resueltaEn || null, motivoRechazo: s.motivoRechazo || null
+    resueltaPorNombre: s.resueltaPorNombre || null, resueltaEn: s.resueltaEn || null, motivoRechazo: s.motivoRechazo || null,
+    usadaEn: s.usadaEn || null
   };
 }
 
@@ -185,6 +187,32 @@ async function pendientes(alcance, actor) {
   const lista = s.filter(x => x.permisos.some(p => tienePermiso(actor.rol, p)));
   const nombres = new Map((await Sucursal.find({ _id: { $in: lista.map(x => x.sucursal) } }).select('nombre').lean()).map(x => [String(x._id), x.nombre]));
   return lista.map(x => publica({ ...x, sucursalNombre: nombres.get(String(x.sucursal)) }));
+}
+
+// Estados que ve el dueño en el historial (vencida = pendiente o aprobada a la que se le pasó el tiempo)
+const ESTADOS_HISTORIAL = ['pendiente', 'aprobada', 'usada', 'rechazada', 'retirada', 'vencida'];
+function filtroEstado(estado, ahora) {
+  if (estado === 'pendiente' || estado === 'aprobada') return { estado, vence: { $gt: ahora } };
+  if (estado === 'vencida') return { estado: { $in: ['pendiente', 'aprobada'] }, vence: { $lte: ahora } };
+  return { estado };
+}
+
+// Historial para el dueño: todas las solicitudes del rango (por fecha en que se pidieron), las más nuevas primero
+async function historial(alcance, { desde, hasta, estado, pagina = 1, limite = 50 }) {
+  const { inicio, fin } = rangoDias(desde || diaLocal(), hasta || desde || diaLocal());
+  const ahora = new Date();
+  const consulta = conAlcance({ createdAt: { $gte: inicio, $lt: fin }, ...(estado && filtroEstado(estado, ahora)) }, alcance);
+  const [lista, total, porEstado] = await Promise.all([
+    SolicitudAutorizacion.find(consulta).sort({ createdAt: -1, _id: -1 }).skip((pagina - 1) * limite).limit(limite).lean(),
+    SolicitudAutorizacion.countDocuments(consulta),
+    Promise.all(ESTADOS_HISTORIAL.map(e => SolicitudAutorizacion.countDocuments(conAlcance({ createdAt: { $gte: inicio, $lt: fin }, ...filtroEstado(e, ahora) }, alcance))))
+  ]);
+  const nombres = new Map((await Sucursal.find({ _id: { $in: [...new Set(lista.map(x => String(x.sucursal)))] } }).select('nombre').lean()).map(x => [String(x._id), x.nombre]));
+  return {
+    datos: lista.map(x => publica({ ...x, estado: estadoVisible(x), sucursalNombre: nombres.get(String(x.sucursal)) })),
+    total, pagina, limite,
+    resumen: Object.fromEntries(ESTADOS_HISTORIAL.map((e, i) => [e, porEstado[i]]))
+  };
 }
 
 async function aprobar(actor, id, { pin }) {
@@ -269,4 +297,4 @@ async function confirmarUso(autorizadores, session) {
   }
 }
 
-module.exports = { crear, obtener, pendientes, aprobar, rechazar, retirar, consumir, confirmarUso, huellaDe, TIPOS, MINUTOS_PARA_RESPONDER, MINUTOS_PARA_USAR };
+module.exports = { crear, obtener, pendientes, historial, ESTADOS_HISTORIAL, aprobar, rechazar, retirar, consumir, confirmarUso, huellaDe, TIPOS, MINUTOS_PARA_RESPONDER, MINUTOS_PARA_USAR };

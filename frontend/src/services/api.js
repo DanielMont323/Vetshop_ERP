@@ -320,6 +320,7 @@ export const autorizacionesAPI = {
   pedir: (tipo, datos) => api.post('/autorizaciones', { tipo, datos }),
   obtener: id => api.get(`/autorizaciones/${id}`),
   pendientes: () => api.get('/autorizaciones/pendientes', { sinSucursal: true }),
+  historial: params => api.get('/autorizaciones/historial', { params, sinSucursal: true }),
   aprobar: (id, pin) => api.post(`/autorizaciones/${id}/aprobar`, { pin }),
   rechazar: (id, motivo) => api.post(`/autorizaciones/${id}/rechazar`, { motivo }),
   retirar: id => api.post(`/autorizaciones/${id}/retirar`)
