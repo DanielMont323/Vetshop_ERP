@@ -17,8 +17,9 @@ const api = axios.create({
 api.interceptors.request.use(config => {
   const token = localStorage.getItem(CLAVE_TOKEN);
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // `sinSucursal`: lectura sin X-Sucursal (el dueño ve todas las sucursales; el servidor lo decide)
   const sucursal = localStorage.getItem(CLAVE_SUCURSAL);
-  if (sucursal && !config.headers['X-Sucursal']) config.headers['X-Sucursal'] = sucursal;
+  if (sucursal && !config.sinSucursal && !config.headers['X-Sucursal']) config.headers['X-Sucursal'] = sucursal;
   return config;
 });
 
@@ -117,6 +118,7 @@ export const listasPreciosAPI = {
 
 export const existenciasAPI = {
   listar: params => api.get('/existencias', { params }),
+  listarTodas: params => api.get('/existencias', { params, sinSucursal: true }),
   lotes: productoId => api.get(`/existencias/${productoId}/lotes`)
 };
 

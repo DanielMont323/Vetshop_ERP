@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { existenciasAPI, mensajeDeError } from '../services/api';
 import { NOMBRES_ALERTA, formatearCantidad, formatearFecha } from '../utils/formato';
 import LotesProducto from '../components/LotesProducto';
+import ExistenciasGenerales from '../components/existencias/ExistenciasGenerales';
 
 const FILTROS = [
   ['', 'Todo'],
@@ -15,8 +16,11 @@ const FILTROS = [
 ];
 
 // Existencias de la sucursal activa, con alertas. Clic en una fila: lotes, movimientos y ajuste.
+// El dueño puede cambiar a «Todas las sucursales» (inventario general, solo consulta).
 export default function Existencias() {
-  const { sucursalActiva } = useAuth();
+  const { sucursalActiva, usuario } = useAuth();
+  const esDueno = usuario?.rol === 'dueno';
+  const [todas, setTodas] = useState(false);
   const [q, setQ] = useState('');
   const [estado, setEstado] = useState('');
   const [filas, setFilas] = useState([]);
@@ -24,6 +28,7 @@ export default function Existencias() {
   const [abierto, setAbierto] = useState(null);
 
   const cargar = useCallback(async () => {
+    if (todas) return;
     setCargando(true);
     try {
       const res = await existenciasAPI.listar({ q: q.trim() || undefined, estado: estado || undefined });
@@ -33,7 +38,7 @@ export default function Existencias() {
     } finally {
       setCargando(false);
     }
-  }, [q, estado]);
+  }, [q, estado, todas]);
 
   useEffect(() => {
     const t = setTimeout(cargar, 300);
@@ -44,7 +49,24 @@ export default function Existencias() {
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">Existencias</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Existencias</h2>
+        {esDueno && (
+          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm" role="group" aria-label="Qué sucursales ver">
+            {[[false, 'Esta sucursal'], [true, 'Todas las sucursales']].map(([valor, texto]) => (
+              <button
+                key={texto}
+                type="button"
+                aria-pressed={todas === valor}
+                onClick={() => setTodas(valor)}
+                className={`px-3 py-1.5 ${todas === valor ? 'bg-emerald-600 text-white' : 'bg-white hover:bg-slate-50'}`}
+              >
+                {texto}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-3 items-center">
         <label className="relative flex-1 min-w-60">
@@ -68,6 +90,7 @@ export default function Existencias() {
         </div>
       </div>
 
+      {todas ? <ExistenciasGenerales q={q} estado={estado} /> : (
       <div className="bg-white rounded-xl shadow overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-100 text-left">
@@ -113,6 +136,7 @@ export default function Existencias() {
           </tbody>
         </table>
       </div>
+      )}
 
       {abierto && <LotesProducto producto={abierto} alCerrar={() => setAbierto(null)} alCambiar={cargar} />}
     </section>
