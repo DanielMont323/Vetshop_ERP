@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { mensajeDeError, traspasosAPI } from '../../services/api';
 import { NOMBRES_ESTADO_TRASPASO, baseATexto, cantidadABase, formatearCantidad, formatearFecha } from '../../utils/formato';
 import { useDialogo } from '../../contexts/DialogoContext';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 // Detalle del traspaso. Destino en tránsito: capturar lo recibido por lote. Origen en tránsito: cancelar.
 // Con diferencia: autorizar con PIN del dueño.
@@ -58,9 +59,10 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
     if (motivo) ejecutar(() => traspasosAPI.cancelar(t.id, motivo), () => 'Traspaso cancelado: la mercancía regresó a esta sucursal');
   };
 
-  const autorizar = e => {
-    e.preventDefault();
-    ejecutar(() => traspasosAPI.autorizarDiferencia(t.id, { nota: nota.trim(), autorizacion: { usuario: usuario.trim(), pin } }), () => 'Diferencia autorizada');
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const autorizar = (e, autorizacion) => {
+    e?.preventDefault();
+    ejecutar(() => traspasosAPI.autorizarDiferencia(t.id, { nota: nota.trim(), autorizacion: autorizacion || { usuario: usuario.trim(), pin } }), () => 'Diferencia autorizada');
   };
 
   return (
@@ -120,10 +122,11 @@ export default function TraspasoDetalle({ traspaso: inicial, alCerrar, alCambiar
             <p className="text-sm text-amber-900">Faltó mercancía: {t.faltantes.map(f => `${f.nombre} ${f.lote ? `(${f.lote})` : ''}: ${formatearCantidad(f.faltante, f.unidad)}`).join('; ')}</p>
             <input className="w-full rounded border border-slate-300 px-2 py-1" placeholder="¿Qué pasó?" aria-label="Nota de la diferencia" value={nota} onChange={e => setNota(e.target.value)} required minLength={3} />
             <div className="grid sm:grid-cols-[1fr_8rem_auto] gap-2">
-              <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+              <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño" data-autorizacion value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
+              <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" data-autorizacion value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
               <button type="submit" disabled={ocupado} className="rounded-lg bg-amber-600 text-white px-4 py-1 hover:bg-amber-700 disabled:opacity-60">Autorizar diferencia</button>
             </div>
+            <PedirADistancia tipo="traspaso.diferencia" datos={() => ({ id: t.id, nota: nota.trim() })} alAprobar={a => autorizar(null, a)} />
           </form>
         )}
         {t.diferencia && <p className="text-sm">Diferencia autorizada por {t.diferencia.autorizadoPorNombre}: {t.diferencia.nota}</p>}

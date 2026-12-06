@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { mensajeDeError, ventasAPI } from '../../services/api';
 import { centavosATexto, formatearDinero, pesosACentavos } from '../../utils/formato';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 const METODOS = [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta'], ['transferencia', 'Transferencia']];
 
@@ -16,18 +17,25 @@ export default function CorregirFormaPago({ venta, alCerrar, alGuardar }) {
   const [pin, setPin] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const enviar = async e => {
-    e.preventDefault();
+  const armarPagos = () => {
     const pagos = [];
     for (const [m] of METODOS) {
       const c = pesosACentavos(montos[m]);
-      if (Number.isNaN(c)) return toast.error('Usa pesos con máximo 2 decimales');
+      if (Number.isNaN(c)) return null;
       if (c) pagos.push({ metodo: m, monto: c });
     }
+    return pagos;
+  };
+
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const enviar = async (e, autorizacion) => {
+    e?.preventDefault();
+    const pagos = armarPagos();
+    if (!pagos) return toast.error('Usa pesos con máximo 2 decimales');
     if (!pagos.length) return toast.error('Indica al menos un pago');
     setEnviando(true);
     try {
-      await ventasAPI.cambiarFormaPago(venta.id, { pagos, motivo: motivo.trim(), autorizacion: { usuario: usuario.trim(), pin } });
+      await ventasAPI.cambiarFormaPago(venta.id, { pagos, motivo: motivo.trim(), autorizacion: autorizacion || { usuario: usuario.trim(), pin } });
       toast.success(`Forma de pago de ${venta.serie}-${venta.folio} corregida`);
       alGuardar();
     } catch (error) {
@@ -56,8 +64,9 @@ export default function CorregirFormaPago({ venta, alCerrar, alGuardar }) {
           <input className="w-full rounded border border-slate-300 px-2 py-1" placeholder="Motivo de la corrección" aria-label="Motivo de la corrección" value={motivo} onChange={e => setMotivo(e.target.value)} required minLength={3} maxLength={300} />
           <div className="rounded-lg bg-amber-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <p className="sm:col-span-2 text-sm text-amber-900">Autorización del dueño</p>
-            <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario" aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
-            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario" data-autorizacion aria-label="Usuario del dueño" value={usuario} onChange={e => setUsuario(e.target.value)} required autoComplete="off" />
+            <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" data-autorizacion aria-label="PIN del dueño" value={pin} onChange={e => setPin(e.target.value)} required autoComplete="off" />
+            <PedirADistancia tipo="venta.forma_pago" datos={() => ({ id: venta.id, pagos: armarPagos() || [], motivo: motivo.trim() })} alAprobar={a => enviar(null, a)} />
           </div>
         </fieldset>
         <div className="flex justify-end gap-3">

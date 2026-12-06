@@ -201,7 +201,7 @@ async function cancelar(alcance, actor, id, { motivo }) {
  */
 async function aplicar(alcance, actor, id, { autorizacion, noContadosEnCero = false }) {
   const sucursal = sucursalDeEscritura(alcance);
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:ajuste_inventario', sucursal, solicitante: actor._id, operacion: { tipo: 'conteo.aplicar', datos: { id, noContadosEnCero } } });
   const conteo = await conTransaccion(async session => {
     const fecha = new Date();
     const c = await ConteoFisico.findOne(filtroEscritura(alcance, { _id: aId(id) })).session(session).lean();

@@ -32,6 +32,7 @@ const Directorio = lazy(() => import('./pages/Directorio'));
 const Promociones = lazy(() => import('./pages/Promociones'));
 const Recordatorios = lazy(() => import('./pages/Recordatorios'));
 const Pedidos = lazy(() => import('./pages/Pedidos'));
+const Autorizaciones = lazy(() => import('./pages/Autorizaciones'));
 import MiAvance from './components/metas/MiAvance';
 
 // Cada pantalla se descarga hasta que se abre (la app inicial pesa menos y carga más rápido)
@@ -83,6 +84,7 @@ export default function App() {
             <Route path="/compras-sugeridas" element={<Protegida permisos={['recepcion:registrar']}><ComprasSugeridas /></Protegida>} />
             <Route path="/metas" element={<Protegida permisos={['reportes:ver']}><Metas /></Protegida>} />
             <Route path="/clientes" element={<Protegida permisos={['clientes:registrar', 'clientes:gestionar']}><Directorio /></Protegida>} />
+            <Route path="/autorizaciones" element={<Protegida permisos={['autorizar:cancelacion']}><Autorizaciones /></Protegida>} />
             <Route path="/facturas" element={<Protegida permisos={['facturacion:emitir']}><Facturas /></Protegida>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

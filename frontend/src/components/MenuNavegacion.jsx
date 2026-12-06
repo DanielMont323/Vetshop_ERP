@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { ArrowLeftRight, BadgePercent, BarChart3, Bell, BookUser, ClipboardList, HandCoins, Landmark, Receipt, Thermometer, Settings, Boxes, Calculator, FileText, Package, ReceiptText, ShoppingCart, Tags, Truck, Users } from 'lucide-react';
+import { ArrowLeftRight, BadgePercent, BarChart3, Bell, BookUser, ClipboardList, HandCoins, Landmark, Receipt, Thermometer, Settings, ShieldCheck, Boxes, Calculator, FileText, Package, ReceiptText, ShoppingCart, Tags, Truck, Users } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 // Secciones del menú según los permisos del usuario
@@ -8,6 +8,7 @@ export function useSecciones() {
   if (!puede('catalogo:ver')) return [];
   return [
     puede('reportes:ver') && ['/reportes', 'Reportes', BarChart3],
+    puede('autorizar:cancelacion') && ['/autorizaciones', 'Autorizaciones', ShieldCheck],
     puede('ventas:cobrar') && ['/caja', 'Caja', ShoppingCart],
     puede('corte:capturar_conteo') && ['/corte', 'Turno y corte', Calculator],
     (puede('ventas:ver_todas') || puede('ventas:ver_propias_del_dia')) && ['/ventas', 'Ventas', ReceiptText],

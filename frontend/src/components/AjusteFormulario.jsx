@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { inventarioAPI, mensajeDeError } from '../services/api';
 import { NOMBRES_ALERTA, NOMBRES_MOTIVO, cantidadABase, formatearCantidad, formatearFecha, pesosACentavos } from '../utils/formato';
+import PedirADistancia from './autorizacion/PedirADistancia';
 
 const MOTIVOS = { entrada: ['conteo_fisico', 'inventario_inicial', 'otro'], salida: ['merma', 'caducado', 'danado', 'cadena_frio', 'conteo_fisico', 'uso_interno', 'otro'] };
 const campo = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500';
@@ -27,18 +28,27 @@ export default function AjusteFormulario({ producto, lotes, tiposPermitidos, alT
     setMotivo(MOTIVOS[nuevo][0]);
   };
 
-  const enviar = async evento => {
-    evento.preventDefault();
+  // Datos del ajuste (sin la autorización); null si algo está mal capturado
+  const armar = (avisar = true) => {
     const base = cantidadABase(cantidad, producto.unidad);
-    if (!base || Number.isNaN(base)) return toast.error(`Cantidad inválida (${producto.unidad === 'kg' ? 'kg con hasta 3 decimales' : 'piezas enteras'})`);
-    const cuerpo = { tipo, producto: producto.id, cantidad: base, motivo, nota: nota.trim() || undefined, autorizacion: { usuario: autorizador.trim(), pin } };
+    if (!base || Number.isNaN(base)) return avisar && toast.error(`Cantidad inválida (${producto.unidad === 'kg' ? 'kg con hasta 3 decimales' : 'piezas enteras'})`) && null;
+    const cuerpo = { tipo, producto: producto.id, cantidad: base, motivo, nota: nota.trim() || undefined };
     if (tipo === 'entrada') {
       const centavos = pesosACentavos(costo);
-      if (centavos === null || Number.isNaN(centavos)) return toast.error('Costo unitario inválido');
+      if (centavos === null || Number.isNaN(centavos)) return avisar && toast.error('Costo unitario inválido') && null;
       Object.assign(cuerpo, { costoUnitario: centavos, lote: lote.trim() || undefined, caducidad: caducidad.trim() || undefined });
     } else if (capa) {
       cuerpo.capa = capa;
     }
+    return cuerpo;
+  };
+
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const enviar = async (evento, autorizacion) => {
+    evento?.preventDefault();
+    const datos = armar();
+    if (!datos) return;
+    const cuerpo = { ...datos, autorizacion: autorizacion || { usuario: autorizador.trim(), pin } };
     setEnviando(true);
     try {
       const res = await inventarioAPI.ajustar(cuerpo);
@@ -111,12 +121,13 @@ export default function AjusteFormulario({ producto, lotes, tiposPermitidos, alT
           <p className="sm:col-span-2 text-sm text-amber-900">Autorización del dueño</p>
           <label className="block">
             <span className="text-sm">Usuario del dueño</span>
-            <input className={campo} value={autorizador} onChange={e => setAutorizador(e.target.value)} autoComplete="off" required />
+            <input className={campo} data-autorizacion value={autorizador} onChange={e => setAutorizador(e.target.value)} autoComplete="off" required />
           </label>
           <label className="block">
             <span className="text-sm">PIN</span>
-            <input className={campo} type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" required />
+            <input className={campo} data-autorizacion type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value)} autoComplete="off" required />
           </label>
+          <PedirADistancia tipo="ajuste" datos={() => armar(false) || {}} alAprobar={a => enviar(null, a)} />
         </div>
       </fieldset>
       <div className="flex justify-end gap-3">

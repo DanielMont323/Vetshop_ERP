@@ -3,6 +3,8 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { KeyRound, LogOut, Menu, PawPrint, Store, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import MenuNavegacion from './MenuNavegacion';
+import CampanaAutorizaciones from './autorizacion/CampanaAutorizaciones';
+import { AutorizacionesProvider } from '../contexts/AutorizacionesContext';
 
 const NOMBRES_ROL = {
   cajero: 'Cajero',
@@ -90,6 +92,7 @@ export default function Layout() {
   if (!usuario) return <Navigate to="/login" replace />;
 
   return (
+    <AutorizacionesProvider>
     <div className="min-h-screen">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-20 lg:static">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 lg:gap-4">
@@ -110,7 +113,8 @@ export default function Layout() {
             <MenuNavegacion />
           </div>
 
-          <div className="ml-auto lg:ml-0">
+          <div className="ml-auto lg:ml-0 flex items-center gap-1">
+            <CampanaAutorizaciones />
             <SelectorSucursal />
           </div>
 
@@ -134,5 +138,6 @@ export default function Layout() {
         </Suspense>
       </main>
     </div>
+    </AutorizacionesProvider>
   );
 }

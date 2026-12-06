@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { centavosATexto, formatearDinero, pesosACentavos } from '../../utils/formato';
 import { puntosPorCompra } from '../../utils/caja';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 const campo = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500';
 
@@ -9,7 +10,8 @@ const campo = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-right te
 // Si el cliente tiene crédito, aparece «A crédito» (lo que queda a su cuenta). Si el servidor responde que
 // rebasa el límite o tiene vencido (creditoPendiente), se pide el PIN del dueño y se vuelve a cobrar.
 // Con `lealtad` ({ puntos, valorPunto }) aparece «Puntos»: lo que se paga con el saldo de puntos del cliente.
-export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPendiente, cobrando, alCobrar, alCerrar, lealtad = null }) {
+// datosVenta(pagos): la venta tal como se mandará (para pedir la autorización a distancia con los mismos datos)
+export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPendiente, cobrando, alCobrar, alCerrar, datosVenta, lealtad = null }) {
   const conCredito = Boolean(cliente?.credito?.activo);
   const [efectivo, setEfectivo] = useState(centavosATexto(total));
   const [tarjeta, setTarjeta] = useState('');
@@ -46,18 +48,28 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
   else if (falta > 0) error = `Faltan ${formatearDinero(falta)}`;
   else if (otros > total) error = 'Tarjeta, transferencia, crédito y puntos no pueden exceder el total';
   else if (montos.puntos > disponiblePuntos) error = `El cliente solo tiene ${formatearDinero(disponiblePuntos)} en puntos`;
-  else if (pideAutorizacion && (!autorizador.trim() || !pin)) error = 'El descuento necesita usuario y PIN del dueño';
+  const errorSinPin = error;
+  const creditoConPin = Boolean(creditoPendiente && montos.credito > 0);
+  if (error) { /* ya hay error */ } else if (pideAutorizacion && (!autorizador.trim() || !pin)) error = 'El descuento necesita usuario y PIN del dueño';
   else if (creditoPendiente && montos.credito > 0 && (!autorizadorCredito.trim() || !pinCredito)) error = 'El crédito necesita usuario y PIN del dueño';
 
-  const cobrar = () => {
-    if (error || cobrando) return;
-    const pagos = [
+  const armarPagos = () => [
       montos.efectivo > 0 && { metodo: 'efectivo', monto: montos.efectivo },
       montos.tarjeta > 0 && { metodo: 'tarjeta', monto: montos.tarjeta, referencia: refTarjeta.trim() || undefined },
       montos.transferencia > 0 && { metodo: 'transferencia', monto: montos.transferencia, referencia: refTransferencia.trim() || undefined },
       montos.credito > 0 && { metodo: 'credito', monto: montos.credito },
       montos.puntos > 0 && { metodo: 'puntos', monto: montos.puntos }
     ].filter(Boolean);
+
+  // A distancia: una sola solicitud cubre el descuento y el crédito
+  const cobrarAutorizado = autorizacion => {
+    if (errorSinPin || cobrando) return;
+    alCobrar(armarPagos(), pideAutorizacion ? autorizacion : undefined, creditoConPin ? autorizacion : undefined);
+  };
+
+  const cobrar = () => {
+    if (error || cobrando) return;
+    const pagos = armarPagos();
     alCobrar(
       pagos,
       pideAutorizacion ? { usuario: autorizador.trim(), pin } : undefined,
@@ -143,6 +155,10 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
               <input className="rounded border border-slate-300 px-2 py-1" placeholder="Usuario del dueño" aria-label="Usuario del dueño para el crédito" value={autorizadorCredito} onChange={e => setAutorizadorCredito(e.target.value)} autoComplete="off" />
               <input className="rounded border border-slate-300 px-2 py-1" type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el crédito" value={pinCredito} onChange={e => setPinCredito(e.target.value)} autoComplete="off" />
             </div>
+          )}
+
+          {datosVenta && (pideAutorizacion || creditoConPin) && (
+            <PedirADistancia tipo="venta.cobrar" datos={() => datosVenta(armarPagos())} alAprobar={cobrarAutorizado} deshabilitado={Boolean(errorSinPin)} />
           )}
         </fieldset>
 

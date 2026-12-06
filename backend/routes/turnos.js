@@ -2,6 +2,7 @@
 // Abrir, retirar, contar y cerrar: corte:capturar_conteo (cajero y dueño). Ver todos: turnos:ver_todos (dueño).
 const express = require('express');
 const { body, param, query } = require('express-validator');
+const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const { tienePermiso } = require('../config/permisos');
@@ -22,10 +23,6 @@ const reglasDenominaciones = campo => [
   body(campo).isArray({ max: DENOMINACIONES.length }).withMessage('Captura los billetes y monedas'),
   body(`${campo}.*.denominacion`).isIn(DENOMINACIONES).withMessage('Denominación inválida'),
   body(`${campo}.*.cantidad`).custom(centavos(0)).withMessage('Cantidad de billetes o monedas: entero ≥ 0')
-];
-const reglasAutorizacion = [
-  body('autorizacion.usuario').isString().trim().notEmpty().withMessage('Falta el usuario del dueño'),
-  body('autorizacion.pin').isString().notEmpty().withMessage('Falta el PIN')
 ];
 
 // GET /api/turnos/actual — mi turno vigente en la sucursal activa (o null). Sin importes esperados.
@@ -74,9 +71,7 @@ router.post(
     body('monto').custom(centavos(1)).withMessage('Monto: centavos enteros > 0'),
     body('concepto').optional().isString().trim().isLength({ max: 40 }),
     body('motivo').optional().isString().trim().isLength({ max: 200 }),
-    body('autorizacion').optional().isObject(),
-    body('autorizacion.usuario').if(body('autorizacion').exists()).isString().trim().notEmpty().withMessage('Falta el usuario del dueño'),
-    body('autorizacion.pin').if(body('autorizacion').exists()).isString().notEmpty().withMessage('Falta el PIN')
+    ...reglasAutorizacion('autorizacion', { opcional: true })
   ]),
   async (req, res) => {
     res.status(201).json({ ok: true, datos: await turnos.retirar(req.alcance, req.user, req.datos.id, req.datos) });
@@ -100,7 +95,7 @@ router.post(
 // POST /api/turnos/:id/cerrar { justificacion, autorizacion } — solo si hubo diferencia; PIN del dueño
 router.post(
   '/:id/cerrar',
-  validar([id, body('justificacion').isString().trim().isLength({ min: 5, max: 500 }).withMessage('Explica la diferencia (mínimo 5 caracteres)'), ...reglasAutorizacion]),
+  validar([id, body('justificacion').isString().trim().isLength({ min: 5, max: 500 }).withMessage('Explica la diferencia (mínimo 5 caracteres)'), ...reglasAutorizacion()]),
   async (req, res) => {
     res.json({ ok: true, datos: await turnos.cerrar(req.alcance, req.user, req.datos.id, req.datos) });
   }

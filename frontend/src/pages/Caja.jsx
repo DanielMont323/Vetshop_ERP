@@ -171,12 +171,17 @@ export default function Caja() {
     ...(l.receta && { receta: l.receta.id })
   }));
 
+  // La venta tal como se manda al cobrar (también la usa la autorización a distancia)
+  const datosVenta = pagos => ({
+    claveOperacion: clave, cliente: clientes[0]?.id === clienteId ? undefined : clienteId, partidas: partidasApi(), pagos
+  });
+
   const cobrar = async (pagos, autorizacion, autorizacionCredito) => {
     setCobrando(true);
     try {
       const esPublico = clientes[0]?.id === clienteId;
       const r = await ventasAPI.cobrar({
-        claveOperacion: clave, cliente: esPublico ? undefined : clienteId, partidas: partidasApi(), pagos,
+        ...datosVenta(pagos),
         ...(autorizacion && { autorizacion }), ...(autorizacionCredito && { autorizacionCredito }), ...(esperaId && { esperaId }),
         ...(vendedorId && { vendedor: vendedorId })
       });
@@ -326,7 +331,7 @@ export default function Caja() {
       </aside>
 
       {panel === 'cobro' && (
-        <PanelCobro total={total} cliente={cliente} pideAutorizacion={pidePinDescuento} lealtad={participaEnLealtad(cliente, configLealtad) ? { puntos: cliente.lealtad?.puntos || 0, valorPunto: configLealtad.valorPunto, config: configLealtad } : null} creditoPendiente={creditoPendiente} cobrando={cobrando} alCobrar={cobrar} alCerrar={() => { setPanel(null); setCreditoPendiente(null); enfocar('buscador-caja'); }} />
+        <PanelCobro total={total} cliente={cliente} pideAutorizacion={pidePinDescuento} lealtad={participaEnLealtad(cliente, configLealtad) ? { puntos: cliente.lealtad?.puntos || 0, valorPunto: configLealtad.valorPunto, config: configLealtad } : null} creditoPendiente={creditoPendiente} cobrando={cobrando} alCobrar={cobrar} datosVenta={datosVenta} alCerrar={() => { setPanel(null); setCreditoPendiente(null); enfocar('buscador-caja'); }} />
       )}
       {panel === 'espera' && <VentasEspera alRecuperar={recuperar} alCerrar={() => setPanel(null)} />}
       {panel === 'recordatorio' && sugerencia && (

@@ -179,8 +179,8 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
   lealtad.validarCanje(clientePrevio, cfg.lealtad, montoPuntos);
   let autorizador = null;
   if (revisarDescuentos(partidasPrevias, motivos)) {
-    if (!datos.autorizacion?.usuario) throw new ErrorApp(403, 'Los descuentos requieren autorización del dueño (usuario y PIN)', 'AUTORIZACION_REQUERIDA');
-    autorizador = await verificarPin({ ...datos.autorizacion, permiso: 'autorizar:descuento', sucursal });
+    if (!datos.autorizacion?.usuario && !datos.autorizacion?.solicitud) throw new ErrorApp(403, 'Los descuentos requieren autorización del dueño (usuario y PIN)', 'AUTORIZACION_REQUERIDA');
+    autorizador = await verificarPin({ ...datos.autorizacion, permiso: 'autorizar:descuento', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.cobrar', datos } });
   }
 
   // Vendedor distinto del cajero (para las metas)
@@ -193,10 +193,10 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
     if (!tienePermiso(actor.rol, 'credito:vender')) throw sinPermiso('No tienes permiso para vender a crédito');
     const ev = await credito.evaluar(clientePrevio, montoCredito);
     if (ev.requiereAutorizacion) {
-      if (!datos.autorizacionCredito?.usuario) {
+      if (!datos.autorizacionCredito?.usuario && !datos.autorizacionCredito?.solicitud) {
         throw new ErrorApp(409, `${clientePrevio.nombre} ${ev.motivo}: se requiere autorización del dueño`, 'CREDITO_REQUIERE_AUTORIZACION', ev.resumen);
       }
-      autorizadorCredito = await verificarPin({ ...datos.autorizacionCredito, permiso: 'autorizar:credito_excedido', sucursal });
+      autorizadorCredito = await verificarPin({ ...datos.autorizacionCredito, permiso: 'autorizar:credito_excedido', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.cobrar', datos } });
     }
   }
 
@@ -341,7 +341,7 @@ async function listar(alcance, actor, { desde, hasta, estado, folio, pagina = 1,
 // Cancelar: solo con PIN del dueño. Devuelve la mercancía a los lotes exactos de los que salió.
 async function cancelar(alcance, actor, id, { motivo, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cancelacion', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cancelacion', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.cancelar', datos: { id, motivo } } });
   return conTransaccion(async session => {
     const fecha = new Date();
     const actual = await Venta.findOne(filtroEscritura(alcance, { _id: aId(id) })).session(session).lean();
@@ -398,7 +398,7 @@ async function eliminarEspera(alcance, id) {
 // y solo mientras el turno de la venta siga abierto. Queda el historial en la venta y en la bitácora.
 async function cambiarFormaPago(alcance, actor, id, { pagos, motivo, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cambio_forma_pago', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cambio_forma_pago', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.forma_pago', datos: { id, pagos, motivo } } });
   return conTransaccion(async session => {
     const fecha = new Date();
     const venta = await Venta.findOne(filtroEscritura(alcance, { _id: aId(id) })).session(session).lean();

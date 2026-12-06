@@ -249,7 +249,7 @@ async function registrarAbono(alcance, actor, datos) {
 /** Cancelar un abono (se capturó mal): PIN del dueño, en la sucursal donde se recibió y con su turno abierto. */
 async function cancelarAbono(alcance, actor, id, { motivo, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cancelacion', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:cancelacion', sucursal, solicitante: actor._id, operacion: { tipo: 'abono.cancelar', datos: { id, motivo } } });
   return conTransaccion(async session => {
     const fecha = new Date();
     const abono = await AbonoCliente.findOne({ _id: aId(id), sucursal }).session(session).lean();

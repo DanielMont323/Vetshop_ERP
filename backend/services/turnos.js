@@ -143,7 +143,7 @@ async function retirar(alcance, actor, id, { monto, motivo, tipo = 'retiro', con
     const { caja } = await configuracion.obtener();
     if (!caja.conceptosGasto.includes(concepto)) throw solicitudInvalida('Elige un concepto de gasto de la lista');
     textoMotivo = detalle ? `${concepto}: ${detalle}` : concepto;
-    if (!autorizacion?.usuario) {
+    if (!autorizacion?.usuario && !autorizacion?.solicitud) {
       const turnoActual = await cargarPropio(alcance, actor, id);
       const usadoSinPin = sumar((turnoActual.retiros || []).filter(r => r.tipo === 'gasto' && !r.autorizadoPor).map(r => r.monto));
       if (usadoSinPin + monto > caja.topeGastoSinPin) {
@@ -155,7 +155,10 @@ async function retirar(alcance, actor, id, { monto, motivo, tipo = 'retiro', con
   } else if (textoMotivo.length < 3) {
     throw solicitudInvalida('Indica el motivo del retiro');
   }
-  const autorizador = tipo === 'retiro' || autorizacion?.usuario ? await verificarPin({ ...autorizacion, permiso: 'autorizar:retiro_efectivo', sucursal }) : null;
+  const conAutorizacion = autorizacion?.usuario || autorizacion?.solicitud;
+  const autorizador = tipo === 'retiro' || conAutorizacion
+    ? await verificarPin({ ...autorizacion, permiso: 'autorizar:retiro_efectivo', sucursal, solicitante: actor._id, operacion: { tipo: 'turno.retiro', datos: { id, tipo, monto, concepto, motivo } } })
+    : null;
   return conTransaccion(async session => {
     const turno = await cargarPropio(alcance, actor, id, session);
     if (turno.estado !== 'abierto') throw conflicto('El turno ya no está abierto', 'TURNO_NO_ABIERTO');
@@ -215,7 +218,7 @@ async function registrarConteo(alcance, actor, id, { denominaciones, tarjeta, tr
 async function cerrar(alcance, actor, id, { justificacion, autorizacion }) {
   const sucursal = sucursalDeEscritura(alcance);
   if (!justificacion || justificacion.trim().length < 5) throw solicitudInvalida('Explica la diferencia (mínimo 5 caracteres)');
-  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:diferencia_corte', sucursal });
+  const autorizador = await verificarPin({ ...autorizacion, permiso: 'autorizar:diferencia_corte', sucursal, solicitante: actor._id, operacion: { tipo: 'turno.cerrar', datos: { id, justificacion } } });
   return conTransaccion(async session => {
     const turno = await cargarPropio(alcance, actor, id, session);
     if (turno.estado !== 'contado') throw conflicto(turno.estado === 'cerrado' ? 'El turno ya está cerrado' : 'Primero registra el conteo', 'TURNO_NO_CONTADO');

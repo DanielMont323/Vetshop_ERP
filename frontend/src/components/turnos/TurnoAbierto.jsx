@@ -6,6 +6,7 @@ import ConteoDenominaciones, { aDenominaciones, conteoVacio } from './ConteoDeno
 import { useDialogo } from '../../contexts/DialogoContext';
 import { Wallet } from 'lucide-react';
 import GastoCaja from '../caja/GastoCaja';
+import PedirADistancia from '../autorizacion/PedirADistancia';
 
 const campo = 'rounded border border-slate-300 px-2 py-1.5';
 
@@ -19,13 +20,14 @@ export default function TurnoAbierto({ turno, alCambiar, alContar }) {
   const [enviando, setEnviando] = useState(false);
   const [gasto, setGasto] = useState(false);
 
-  const retirar = async e => {
-    e.preventDefault();
+  // autorizacion: { solicitud } cuando el dueño aprobó a distancia
+  const retirar = async (e, autorizacion) => {
+    e?.preventDefault();
     const monto = pesosACentavos(retiro.monto);
     if (!monto || Number.isNaN(monto)) return toast.error('Monto inválido');
     setEnviando(true);
     try {
-      await turnosAPI.retirar(turno.id, { tipo: 'retiro', monto, motivo: retiro.motivo.trim(), autorizacion: { usuario: retiro.usuario.trim(), pin: retiro.pin } });
+      await turnosAPI.retirar(turno.id, { tipo: 'retiro', monto, motivo: retiro.motivo.trim(), autorizacion: autorizacion || { usuario: retiro.usuario.trim(), pin: retiro.pin } });
       toast.success('Retiro registrado');
       setRetiro({ monto: '', motivo: '', usuario: '', pin: '' });
       alCambiar();
@@ -79,9 +81,12 @@ export default function TurnoAbierto({ turno, alCambiar, alContar }) {
         <fieldset disabled={enviando} className="grid sm:grid-cols-[8rem_1fr_10rem_6rem_auto] gap-2">
           <input className={campo} inputMode="decimal" placeholder="$ monto" aria-label="Monto del retiro" value={retiro.monto} onChange={e => setRetiro({ ...retiro, monto: e.target.value })} required />
           <input className={campo} placeholder="Motivo" aria-label="Motivo del retiro" value={retiro.motivo} onChange={e => setRetiro({ ...retiro, motivo: e.target.value })} required minLength={3} maxLength={200} />
-          <input className={campo} placeholder="Usuario del dueño" aria-label="Usuario del dueño para el retiro" value={retiro.usuario} onChange={e => setRetiro({ ...retiro, usuario: e.target.value })} required autoComplete="off" />
-          <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el retiro" value={retiro.pin} onChange={e => setRetiro({ ...retiro, pin: e.target.value })} required autoComplete="off" />
+          <input className={campo} placeholder="Usuario del dueño" aria-label="Usuario del dueño para el retiro" data-autorizacion value={retiro.usuario} onChange={e => setRetiro({ ...retiro, usuario: e.target.value })} required autoComplete="off" />
+          <input className={campo} type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN del dueño para el retiro" data-autorizacion value={retiro.pin} onChange={e => setRetiro({ ...retiro, pin: e.target.value })} required autoComplete="off" />
           <button type="submit" className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Retirar</button>
+          <div className="sm:col-span-5">
+            <PedirADistancia tipo="turno.retiro" datos={() => ({ id: turno.id, tipo: 'retiro', monto: pesosACentavos(retiro.monto), motivo: retiro.motivo.trim() })} alAprobar={a => retirar(null, a)} />
+          </div>
         </fieldset>
       </form>
 
