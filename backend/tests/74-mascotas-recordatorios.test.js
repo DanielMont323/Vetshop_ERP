@@ -37,6 +37,8 @@ describe('mascotas', () => {
     const pg = (await api(cajero, 'get', '/api/clientes')).body.datos.find(c => c.esPublicoGeneral);
     expect((await api(cajero, 'post', '/api/mascotas').send({ cliente: pg.id, nombre: 'X', especie: 'perro' })).status).toBe(400);
 
+    expect((await api(cajero, 'patch', `/api/mascotas/${michi.id}`).send({ tamano: 'chico', color: 'Atigrado', esterilizada: true, sexo: 'hembra' })).body.datos).toMatchObject({ tamano: 'chico', color: 'Atigrado', esterilizada: true, sexo: 'hembra' });
+    expect((await api(cajero, 'patch', `/api/mascotas/${michi.id}`).send({ tamano: 'enorme' })).status).toBe(400);
     expect((await api(cajero, 'patch', `/api/mascotas/${michi.id}`).send({ activa: false, peso: 4000 })).body.datos).toMatchObject({ activa: false, peso: 4000 });
     const lista = await api(almacen, 'get', `/api/mascotas?cliente=${ana.id}`);
     expect(lista.body.datos.map(m => m.nombre)).toEqual(['Firulais']);

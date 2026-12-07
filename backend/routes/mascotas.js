@@ -4,7 +4,7 @@ const { body, param, query } = require('express-validator');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const mascotas = require('../services/mascotas');
-const { ESPECIES } = require('../models/Mascota');
+const { ESPECIES, TAMANOS } = require('../models/Mascota');
 
 const router = express.Router();
 const RE_YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -16,6 +16,9 @@ const reglas = parcial => {
     o(body('especie').isIn(ESPECIES).withMessage(`Especie: ${ESPECIES.join(', ')}`)),
     body('raza').optional().isString().trim().isLength({ max: 60 }),
     body('sexo').optional().isIn(['macho', 'hembra', '']),
+    body('tamano').optional().isIn([...TAMANOS, '']).withMessage(`Tamaño: ${TAMANOS.join(', ')}`),
+    body('color').optional().isString().trim().isLength({ max: 40 }),
+    body('esterilizada').optional().isBoolean(),
     body('nacimiento').optional().custom(v => v === '' || RE_YMD.test(v)).withMessage('Nacimiento: AAAA-MM-DD'),
     body('peso').optional({ values: 'null' }).custom(v => Number.isSafeInteger(v) && v >= 0 && v <= 200000).withMessage('Peso: gramos enteros'),
     body('notas').optional().isString().trim().isLength({ max: 300 }),
