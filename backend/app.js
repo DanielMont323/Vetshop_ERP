@@ -95,6 +95,7 @@ function crearApp({ rutasOperativas = [] } = {}) {
   app.use('/api/configuracion', autenticar, require('./routes/configuracion'));
   app.use('/api/promociones', autenticar, require('./routes/promociones'));
   app.use('/api/mascotas', autenticar, require('./routes/mascotas'));
+  app.use('/api/cumpleanos', autenticar, require('./routes/cumpleanos'));
   app.use('/api/cuentas-por-pagar', autenticar, require('./routes/cuentasPorPagar'));
 
   // Rutas operativas: siempre autenticar → scopeSucursal → router

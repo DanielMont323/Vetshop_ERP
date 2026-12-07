@@ -1,12 +1,16 @@
 // Configuración general (un documento). Se crea con los valores por defecto la primera vez que se pide.
 const Configuracion = require('../models/Configuracion');
-const { ESCALONES_PUNTOS, PREMIOS_COSTAL } = Configuracion;
+const { ESCALONES_PUNTOS, PREMIOS_COSTAL, MENSAJE_CUMPLE_CLIENTE, MENSAJE_CUMPLE_MASCOTA } = Configuracion;
 const { conTransaccion } = require('../helpers/transaccion');
 const { solicitudInvalida } = require('../helpers/errores');
 const auditoria = require('./auditoria');
 
 const publica = c => ({
   caja: { conceptosGasto: c.caja.conceptosGasto, topeGastoSinPin: c.caja.topeGastoSinPin },
+  mensajes: {
+    cumpleCliente: c.mensajes?.cumpleCliente ?? MENSAJE_CUMPLE_CLIENTE,
+    cumpleMascota: c.mensajes?.cumpleMascota ?? MENSAJE_CUMPLE_MASCOTA
+  },
   descuentos: { motivos: (c.descuentos?.motivos || []).map(m => ({ nombre: m.nombre, maximo: m.maximo, requierePin: m.requierePin })) },
   lealtad: {
     activa: c.lealtad?.activa ?? true,
@@ -56,7 +60,7 @@ const limpiarCache = () => {
   cache = null;
 };
 
-async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {} }) {
+async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {}, mensajes = {} }) {
   validarLealtad(lealtad);
   return conTransaccion(async session => {
     const c = await obtenerDoc(session);
@@ -66,6 +70,7 @@ async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {} }) {
     for (const campo of ['activa', 'valorPunto', 'escalones', 'premiosCostal']) {
       if (lealtad[campo] !== undefined) c.set(`lealtad.${campo}`, lealtad[campo]);
     }
+    for (const campo of ['cumpleCliente', 'cumpleMascota']) if (mensajes[campo] !== undefined) c.set(`mensajes.${campo}`, mensajes[campo]);
     if (descuentos.motivos !== undefined) c.descuentos.motivos = descuentos.motivos.map(m => ({ nombre: String(m.nombre).trim(), maximo: m.maximo, requierePin: m.requierePin !== false }));
     try {
       await c.save({ session });

@@ -26,6 +26,8 @@ const motivoSchema = new mongoose.Schema(
 // Programa de lealtad. Porcentajes en puntos base; montos en centavos.
 const ESCALONES_PUNTOS = [{ hasta: 50000, porcentaje: 500 }, { hasta: 150000, porcentaje: 1000 }, { hasta: null, porcentaje: 1500 }];
 const PREMIOS_COSTAL = [{ numero: 5, porcentaje: 500 }, { numero: 10, porcentaje: 1000 }, { numero: 15, porcentaje: 1500 }];
+const MENSAJE_CUMPLE_CLIENTE = '¡Feliz cumpleaños, {cliente}! 🎉 En Huellitas Vetshop te deseamos un gran día. Pasa por tu sorpresa a cualquiera de nuestras sucursales.';
+const MENSAJE_CUMPLE_MASCOTA = '¡Hola {cliente}! Hoy {mascota} cumple {edad} 🐾🎂 En Huellitas Vetshop le deseamos muchos años más de travesuras. Ven por su regalo.';
 const pb = { type: Number, required: true, min: 0, max: 10000, validate: { validator: Number.isSafeInteger, message: 'Puntos base enteros' } };
 
 const configuracionSchema = new mongoose.Schema(
@@ -50,6 +52,11 @@ const configuracionSchema = new mongoose.Schema(
         type: [new mongoose.Schema({ numero: { type: Number, required: true, min: 1, max: 100 }, porcentaje: pb }, { _id: false })],
         default: () => PREMIOS_COSTAL.map(p => ({ ...p }))
       }
+    },
+    // Mensajes de WhatsApp que se pueden editar. {cliente} {mascota} {edad} se sustituyen al enviar
+    mensajes: {
+      cumpleCliente: { type: String, trim: true, maxlength: 500, default: MENSAJE_CUMPLE_CLIENTE },
+      cumpleMascota: { type: String, trim: true, maxlength: 500, default: MENSAJE_CUMPLE_MASCOTA }
     },
     // Marcas de las notas y tickets (los logos van en la colección logos)
     marcas: {
@@ -86,3 +93,5 @@ module.exports.CONCEPTOS_GASTO = CONCEPTOS_GASTO;
 module.exports.MOTIVOS_DESCUENTO = MOTIVOS_DESCUENTO;
 module.exports.ESCALONES_PUNTOS = ESCALONES_PUNTOS;
 module.exports.PREMIOS_COSTAL = PREMIOS_COSTAL;
+module.exports.MENSAJE_CUMPLE_CLIENTE = MENSAJE_CUMPLE_CLIENTE;
+module.exports.MENSAJE_CUMPLE_MASCOTA = MENSAJE_CUMPLE_MASCOTA;
