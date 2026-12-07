@@ -1,9 +1,8 @@
 // Receta compartida: enlace PÚBLICO (sin sesión) que vence a los 7 días, para mandarla al
 // propietario por WhatsApp. El enlace lleva un token firmado con una llave derivada (no sirve
 // como sesión) que solo dice qué receta es; nunca expone el teléfono ni las entregas.
-const crypto = require('crypto');
 const mongoose = require('mongoose');
-const jwt = require('jsonwebtoken');
+const { firmar, verificar } = require('../helpers/enlacePublico');
 const Receta = require('../models/Receta');
 const Sucursal = require('../models/Sucursal');
 const { conAlcance } = require('../helpers/alcance');
@@ -15,27 +14,17 @@ const VIGENCIA_DIAS = 7;
 const AUDIENCIA = 'receta-publica';
 const NO_VALIDO = 'El enlace de la receta no es válido o ya venció. Pide a la tienda que te lo envíe de nuevo.';
 
-function llave() {
-  if (!process.env.JWT_SECRET) throw new Error('Falta la variable JWT_SECRET');
-  return crypto.createHmac('sha256', process.env.JWT_SECRET).update(AUDIENCIA).digest();
-}
-
 async function crearEnlace(alcance, actor, id) {
   const r = await Receta.findOne(conAlcance({ _id: new mongoose.Types.ObjectId(String(id)) }, alcance)).lean();
   if (!r) throw noEncontrado('Receta no encontrada');
   if (r.estado === 'cancelada') throw conflicto('La receta está cancelada; no se puede compartir', 'RECETA_CANCELADA');
-  const token = jwt.sign({ r: String(r._id) }, llave(), { algorithm: 'HS256', audience: AUDIENCIA, expiresIn: `${VIGENCIA_DIAS}d` });
+  const enlace = firmar(AUDIENCIA, { r: String(r._id) }, VIGENCIA_DIAS);
   await auditoria.registrar({ usuario: actor._id, accion: 'receta.compartir', entidad: 'Receta', entidadId: r._id, sucursal: r.sucursal });
-  return { token, vence: new Date(Date.now() + VIGENCIA_DIAS * 86400000) };
+  return enlace;
 }
 
 async function recetaDelToken(token) {
-  let datos;
-  try {
-    datos = jwt.verify(String(token), llave(), { algorithms: ['HS256'], audience: AUDIENCIA });
-  } catch {
-    throw noEncontrado(NO_VALIDO);
-  }
+  const datos = verificar(AUDIENCIA, token, NO_VALIDO);
   if (!mongoose.isValidObjectId(datos.r)) throw noEncontrado(NO_VALIDO);
   const r = await Receta.findById(datos.r).setOptions({ sinAlcance: true }).lean();
   if (!r || r.estado === 'cancelada') throw noEncontrado(NO_VALIDO);

@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { mensajeDeError, recetasAPI } from '../../services/api';
 import { NOMBRES_ESTADO_RECETA, formatearCantidad, formatearFecha } from '../../utils/formato';
 import { useDialogo } from '../../contexts/DialogoContext';
-import { textoRecetaWhatsapp, whatsappReceta } from '../../utils/recetaWhatsapp';
+import { textoRecetaWhatsapp, enlaceChat } from '../../utils/recetaWhatsapp';
 
 // Detalle de una receta: medicamentos y entregas, archivo, validación (médico + PIN) y cancelación.
 export default function RecetaDetalle({ receta: inicial, alCerrar, alCambiar, alEditar }) {
@@ -71,7 +71,7 @@ export default function RecetaDetalle({ receta: inicial, alCerrar, alCambiar, al
     try {
       const { token } = (await recetasAPI.enlace(receta.id)).data.datos;
       const url = `${window.location.origin}/receta/${token}`;
-      const destino = whatsappReceta(receta.propietario.telefono, textoRecetaWhatsapp(receta, url));
+      const destino = enlaceChat(receta.propietario.telefono, textoRecetaWhatsapp(receta, url));
       if (ventana) ventana.location.href = destino;
       else window.location.href = destino;
     } catch (error) {

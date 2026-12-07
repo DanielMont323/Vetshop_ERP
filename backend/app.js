@@ -46,6 +46,7 @@ const RUTAS_OPERATIVAS = [
   ['/api/metas', require('./routes/metas')],
   ['/api/facturas', require('./routes/facturas')],
   ['/api/recordatorios', require('./routes/recordatorios')],
+  ['/api/carnet', require('./routes/carnet')],
   ['/api/pedidos', require('./routes/pedidos')],
   ['/api/autorizaciones', require('./routes/autorizaciones')]
 ];
@@ -87,6 +88,8 @@ function crearApp({ rutasOperativas = [] } = {}) {
   app.use('/api/fotos-productos', require('./routes/fotosProductos'));
   // Pública: receta compartida por WhatsApp (token firmado que vence a los 7 días)
   app.use('/api/receta-publica', require('./routes/recetaPublica'));
+  // Pública: carnet de la mascota compartido por WhatsApp (vence a los 30 días)
+  app.use('/api/carnet-publico', require('./routes/carnetPublico'));
   app.use('/api/usuarios', autenticar, require('./routes/usuarios'));
   app.use('/api/avisos', autenticar, require('./routes/avisos'));
   app.use('/api/sucursales', autenticar, require('./routes/sucursales'));

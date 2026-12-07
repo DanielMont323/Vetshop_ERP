@@ -42,7 +42,7 @@ export default function FichaCliente({ cliente, configLealtad, alCerrar }) {
           <button type="button" onClick={alCerrar} aria-label="Cerrar" className="text-slate-500"><X /></button>
         </div>
 
-        <ListaMascotas clienteId={cliente.id} mascotas={mascotas} alCambiar={cargar} />
+        <ListaMascotas clienteId={cliente.id} mascotas={mascotas} alCambiar={cargar} propietario={cliente.nombre} telefono={cliente.whatsapp || cliente.telefono} />
 
         <section className="space-y-2">
           <div className="flex items-center justify-between">

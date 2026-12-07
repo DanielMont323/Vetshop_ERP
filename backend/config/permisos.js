@@ -55,6 +55,8 @@ const PERMISOS = [
   'configuracion:gestionar',
   // Clientes: alta rápida y datos de contacto desde la caja (el crédito y la lista de precios siguen siendo del dueño)
   'clientes:registrar',
+  // Carnet digital de la mascota: vacunas y desparasitaciones
+  'carnet:registrar',
   // Facturación (CFDI)
   'facturacion:emitir',
   'facturacion:cancelar',
@@ -66,7 +68,7 @@ const MATRIZ = {
   cajero: [
     'ventas:cobrar', 'ventas:ver_propias_del_dia', 'ventas:clientes_registrados', 'existencias:ver', 'corte:capturar_conteo', 'catalogo:ver', 'recetas:capturar',
     'credito:vender', 'cobranza:registrar_abono', 'cadena_frio:capturar', 'facturacion:emitir', 'clientes:registrar',
-    'traspasos:recibir'
+    'traspasos:recibir', 'carnet:registrar'
   ],
   almacen: [
     'inventario:entradas',
@@ -78,7 +80,7 @@ const MATRIZ = {
     'catalogo:ver',
     'cadena_frio:capturar'
   ],
-  medico_responsable: ['recetas:capturar', 'recetas:validar', 'existencias:ver', 'catalogo:ver', 'cadena_frio:capturar'],
+  medico_responsable: ['recetas:capturar', 'recetas:validar', 'existencias:ver', 'catalogo:ver', 'cadena_frio:capturar', 'carnet:registrar'],
   dueno: [...PERMISOS] // todo, incluidas las autorizaciones
 };
 
