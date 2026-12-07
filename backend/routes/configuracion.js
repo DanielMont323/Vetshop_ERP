@@ -19,6 +19,8 @@ router.put(
     body('caja').optional().isObject(),
     body('caja.conceptosGasto').optional().isArray({ min: 1, max: 20 }).withMessage('De 1 a 20 conceptos de gasto'),
     body('caja.conceptosGasto.*').isString().trim().isLength({ min: 1, max: 40 }).withMessage('Concepto: de 1 a 40 caracteres'),
+    body('comisiones').optional().isObject(),
+    body('comisiones.envioDomicilio').optional().custom(v => Number.isSafeInteger(v) && v >= 0 && v <= 5000).withMessage('Comisión: puntos base de 0 a 5000 (50 %)'),
     body('lealtad').optional().isObject(),
     body('lealtad.activa').optional().isBoolean(),
     body('lealtad.valorPunto').optional().custom(v => Number.isSafeInteger(v) && v >= 1 && v <= 10000).withMessage('Valor del punto: centavos de 1 a 10000'),

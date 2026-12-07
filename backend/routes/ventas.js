@@ -1,6 +1,7 @@
 // Ventas (ruta operativa: autenticar + scopeSucursal).
 // No hay PUT ni DELETE de ventas: una venta cobrada es inmutable; solo se cancela con autorización.
 const express = require('express');
+const Usuario = require('../models/Usuario');
 const { body, param, query } = require('express-validator');
 const { reglasAutorizacion } = require('../helpers/validacionAutorizacion');
 const { validar } = require('../middleware/validar');
@@ -67,6 +68,8 @@ router.post(
     body('caja').optional().custom(entero(1, 20)).withMessage('Caja inválida'),
     body('esperaId').optional().isMongoId(),
     body('vendedor').optional().isMongoId().withMessage('Vendedor inválido'),
+    body('envio').optional().custom(v => v && typeof v === 'object' && /^[a-f\d]{24}$/i.test(String(v.vendedor || ''))).withMessage('Elige quién atendió la venta en línea'),
+    body('envio.direccion').optional().isString().trim().isLength({ max: 300 }),
     ...reglasPartidas,
     body('pagos').isArray({ min: 1, max: 5 }).withMessage('Indica de 1 a 5 pagos'),
     body('pagos.*.metodo').isIn(METODOS_PAGO).withMessage(`Método de pago inválido (${METODOS_PAGO.join(', ')})`),
@@ -99,6 +102,12 @@ router.get(
 );
 
 // ---- En espera (antes de /:id para que "espera" no se tome como id) ----
+// Personas que atienden ventas en línea (para marcar «Envío a domicilio» en el cobro)
+router.get('/en-linea', requirePermiso('ventas:cobrar'), async (req, res) => {
+  const lista = await Usuario.find({ activo: true, ventasEnLinea: true }, { nombre: 1 }).sort({ nombre: 1 }).lean();
+  res.json({ ok: true, datos: lista.map(u => ({ id: u._id, nombre: u.nombre })) });
+});
+
 router.get('/espera', cobrar, async (req, res) => {
   res.json({ ok: true, datos: await ventas.listarEspera(req.alcance) });
 });

@@ -66,6 +66,7 @@ function htmlTicket(venta, { sucursal, ancho = 80, urlAutofactura, marca } = {})
   <div class="f"><span>Fecha</span><span>${formatearLocal(venta.fecha, 'dd/MM/yyyy HH:mm')}</span></div>
   <div class="f"><span>Atendió</span><span>${escapar(venta.cajero.nombre)}</span></div>
   <div class="f"><span>Cliente</span><span>${escapar(venta.cliente.nombre)}</span></div>
+  ${venta.envio ? `<div class="f"><span>Envío a domicilio</span><span>${escapar(venta.envio.vendedor.nombre)}</span></div>${venta.envio.direccion ? `<div>${escapar(venta.envio.direccion)}</div>` : ''}` : ''}
   ${cancelada}
   <hr>
   ${filas}

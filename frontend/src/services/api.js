@@ -190,6 +190,7 @@ export const clientesAPI = {
 
 export const ventasAPI = {
   cobrar: datos => api.post('/ventas', datos),
+  enLinea: () => api.get('/ventas/en-linea'),
   listar: params => api.get('/ventas', { params }),
   obtener: id => api.get(`/ventas/${id}`),
   cancelar: (id, datos) => api.post(`/ventas/${id}/cancelar`, datos),

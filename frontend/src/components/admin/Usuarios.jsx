@@ -58,7 +58,7 @@ export default function Usuarios() {
               <tr key={u.id} className={`border-t border-slate-100 ${u.activo ? '' : 'text-slate-400'}`}>
                 <td className="px-3 py-2">{u.nombre}</td>
                 <td className="px-3 py-2 font-mono">{u.usuario}</td>
-                <td className="px-3 py-2">{nombreRol(u.rol)}{u.rol === 'cajero' && u.vendedorAutorizado ? <span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-800">Vendedor autorizado</span> : null}</td>
+                <td className="px-3 py-2">{nombreRol(u.rol)}{u.rol === 'cajero' && u.vendedorAutorizado ? <span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-xs text-emerald-800">Vendedor autorizado</span> : null}{u.ventasEnLinea ? <span className="ml-1 rounded bg-sky-100 px-1.5 py-0.5 text-xs text-sky-800">Ventas en línea</span> : null}</td>
                 <td className="px-3 py-2">{u.rol === 'dueno' ? 'Todas' : u.sucursales.map(nombreSucursal).join(', ')}</td>
                 <td className="px-3 py-2">
                   {!u.activo ? 'Inactivo' : u.bloqueadoHasta && new Date(u.bloqueadoHasta) > new Date() ? <span className="text-red-700">Bloqueado</span> : 'Activo'}
@@ -86,7 +86,8 @@ function FormularioUsuario({ usuario, sucursales, alCerrar, alGuardar }) {
     sucursales: (usuario?.sucursales || []).map(String),
     pin: '',
     activo: usuario?.activo ?? true,
-    vendedorAutorizado: Boolean(usuario?.vendedorAutorizado)
+    vendedorAutorizado: Boolean(usuario?.vendedorAutorizado),
+    ventasEnLinea: Boolean(usuario?.ventasEnLinea)
   });
   const [guardando, setGuardando] = useState(false);
   const usaPin = ['dueno', 'medico_responsable'].includes(f.rol);
@@ -97,9 +98,9 @@ function FormularioUsuario({ usuario, sucursales, alCerrar, alGuardar }) {
     try {
       const sucs = f.rol === 'dueno' ? [] : f.sucursales;
       if (usuario) {
-        await usuariosAPI.actualizar(usuario.id, { nombre: f.nombre.trim(), rol: f.rol, sucursales: sucs, activo: f.activo, vendedorAutorizado: f.vendedorAutorizado });
+        await usuariosAPI.actualizar(usuario.id, { nombre: f.nombre.trim(), rol: f.rol, sucursales: sucs, activo: f.activo, vendedorAutorizado: f.vendedorAutorizado, ventasEnLinea: f.ventasEnLinea });
       } else {
-        await usuariosAPI.crear({ nombre: f.nombre.trim(), usuario: f.usuario.trim(), password: f.password, rol: f.rol, sucursales: sucs, vendedorAutorizado: f.vendedorAutorizado, ...(usaPin && f.pin && { pin: f.pin }) });
+        await usuariosAPI.crear({ nombre: f.nombre.trim(), usuario: f.usuario.trim(), password: f.password, rol: f.rol, sucursales: sucs, vendedorAutorizado: f.vendedorAutorizado, ventasEnLinea: f.ventasEnLinea, ...(usaPin && f.pin && { pin: f.pin }) });
       }
       toast.success(usuario ? 'Usuario actualizado' : 'Usuario creado');
       alGuardar();
@@ -153,6 +154,10 @@ function FormularioUsuario({ usuario, sucursales, alCerrar, alGuardar }) {
               <span><span className="font-medium">Vendedor autorizado</span>: puede vender a clientes registrados (clínicas, veterinarias, crédito) y recibir abonos. Sin esto, solo vende a «Público en general» y clientes de mostrador.</span>
             </label>
           )}
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={f.ventasEnLinea} onChange={e => setF({ ...f, ventasEnLinea: e.target.checked })} />
+            <span><span className="font-medium">Ventas en línea</span>: atiende pedidos por WhatsApp o redes; se le comisionan las ventas marcadas «Envío a domicilio».</span>
+          </label>
           {usuario && (
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.activo} onChange={e => setF({ ...f, activo: e.target.checked })} /> Activo (desactivarlo cierra sus sesiones)</label>
           )}

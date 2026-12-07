@@ -82,6 +82,17 @@ const ventaSchema = new mongoose.Schema({
   // Vendedor al que se atribuye la venta (metas). Si no se eligió en la caja, cuenta para el cajero.
   vendedor: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario' },
   vendedorNombre: String,
+  // Venta en línea con envío a domicilio: a quién se le comisiona y cuánto (se fija al cobrar con el % de ese momento)
+  envio: {
+    type: new mongoose.Schema({
+      vendedor: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+      vendedorNombre: { type: String, required: true },
+      direccion: { type: String, trim: true, maxlength: 300 },
+      porcentaje: { type: Number, required: true }, // puntos base
+      comision: centavos()
+    }, { _id: false }),
+    default: undefined
+  },
   cliente: { type: mongoose.Schema.Types.ObjectId, ref: 'Cliente', required: true },
   clienteNombre: { type: String, required: true },
   listaPrecios: { type: String, required: true },

@@ -26,11 +26,11 @@ async function listar({ incluirInactivos = false } = {}) {
   return lista.map(u => ({ ...u.publico(), bloqueadoHasta: u.bloqueadoHasta }));
 }
 
-async function crear({ nombre, usuario, password, rol, sucursales, pin, vendedorAutorizado }, actor) {
+async function crear({ nombre, usuario, password, rol, sucursales, pin, vendedorAutorizado, ventasEnLinea }, actor) {
   return conTransaccion(async session => {
     const ids = rol === 'dueno' ? [] : aIds(sucursales);
     await validarSucursales(ids, session);
-    const nuevo = new Usuario({ nombre, usuario, rol, sucursales: ids, vendedorAutorizado: Boolean(vendedorAutorizado) });
+    const nuevo = new Usuario({ nombre, usuario, rol, sucursales: ids, vendedorAutorizado: Boolean(vendedorAutorizado), ventasEnLinea: Boolean(ventasEnLinea) });
     await nuevo.establecerPassword(password);
     if (pin !== undefined) {
       if (!nuevo.usaPin()) throw solicitudInvalida('Solo el dueño y el médico responsable usan PIN');
@@ -71,6 +71,7 @@ async function actualizar(id, cambios, actor) {
     if (cambios.vendedorAutorizado !== undefined && cambios.vendedorAutorizado !== Boolean(usuario.vendedorAutorizado)) {
       usuario.vendedorAutorizado = cambios.vendedorAutorizado; // el permiso se lee en cada petición: aplica de inmediato
     }
+    if (cambios.ventasEnLinea !== undefined) usuario.ventasEnLinea = cambios.ventasEnLinea;
     if (cambios.sucursales !== undefined) {
       const ids = usuario.rol === 'dueno' ? [] : aIds(cambios.sucursales);
       await validarSucursales(ids, session);
