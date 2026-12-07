@@ -95,6 +95,9 @@ const ventaSchema = new mongoose.Schema({
   },
   cliente: { type: mongoose.Schema.Types.ObjectId, ref: 'Cliente', required: true },
   clienteNombre: { type: String, required: true },
+  // Mascota para la que se compró (opcional): alimenta su expediente
+  mascota: { type: mongoose.Schema.Types.ObjectId, ref: 'Mascota' },
+  mascotaNombre: String,
   listaPrecios: { type: String, required: true },
   partidas: { type: [partidaSchema], validate: { validator: l => l.length > 0, message: 'La venta no tiene partidas' } },
   subtotal: centavos(), // suma de brutos
@@ -142,6 +145,7 @@ ventaSchema.index({ sucursal: 1, fecha: -1 });
 ventaSchema.index({ sucursal: 1, cajero: 1, fecha: -1 });
 ventaSchema.index({ sucursal: 1, turno: 1 });
 ventaSchema.index({ sucursal: 1, factura: 1, fecha: -1 });
+ventaSchema.index({ mascota: 1, fecha: -1 }, { sparse: true });
 
 // Inmutable salvo la cancelación, que se hace con updateOne filtrando estado 'cobrada'
 ventaSchema.pre('save', function () {

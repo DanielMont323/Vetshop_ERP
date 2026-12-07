@@ -15,6 +15,7 @@ import ClienteContacto from '../components/clientes/ClienteContacto';
 import BuscadorCliente from '../components/caja/BuscadorCliente';
 import LealtadCliente, { participaEnLealtad } from '../components/caja/LealtadCliente';
 import EnvioDomicilio from '../components/caja/EnvioDomicilio';
+import MascotaVenta from '../components/caja/MascotaVenta';
 import RecordatorioFormulario from '../components/recordatorios/RecordatorioFormulario';
 import SelectorReceta from '../components/caja/SelectorReceta';
 import { useDialogo } from '../contexts/DialogoContext';
@@ -32,6 +33,7 @@ export default function Caja() {
   const [vendedores, setVendedores] = useState([]);
   const [vendedorId, setVendedorId] = useState('');
   const [envio, setEnvio] = useState(null);
+  const [mascota, setMascota] = useState('');
   const [lineas, setLineas] = useState([]);
   const [esperaId, setEsperaId] = useState(null);
   const [cobrando, setCobrando] = useState(false);
@@ -162,6 +164,7 @@ export default function Caja() {
     setLineas([]);
     setEsperaId(null);
     setEnvio(null);
+    setMascota('');
     setClienteId(clientes[0]?.id || '');
     enfocar('buscador-caja');
   };
@@ -177,7 +180,8 @@ export default function Caja() {
   // La venta tal como se manda al cobrar (también la usa la autorización a distancia)
   const datosVenta = pagos => ({
     claveOperacion: clave, cliente: clientes[0]?.id === clienteId ? undefined : clienteId, partidas: partidasApi(), pagos,
-    ...(envio && { envio: { vendedor: envio.vendedor, direccion: envio.direccion.trim() || undefined } })
+    ...(envio && { envio: { vendedor: envio.vendedor, direccion: envio.direccion.trim() || undefined } }),
+    ...(mascota && clientes[0]?.id !== clienteId && { mascota })
   });
 
   const cobrar = async (pagos, autorizacion, autorizacionCredito) => {
@@ -279,6 +283,7 @@ export default function Caja() {
             </label>
           )}
         </div>
+        <MascotaVenta cliente={clientes[0]?.id === clienteId ? null : cliente} valor={mascota} onChange={setMascota} />
         <EnvioDomicilio valor={envio} onChange={setEnvio} cliente={cliente} />
         <div className="flex-1 overflow-y-auto">
           <LealtadCliente cliente={cliente} config={configLealtad} />
