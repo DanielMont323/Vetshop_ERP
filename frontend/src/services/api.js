@@ -212,7 +212,13 @@ export const recetasAPI = {
   cancelar: (id, motivo) => api.post(`/recetas/${id}/cancelar`, { motivo }),
   subirArchivo: (id, archivo) =>
     api.put(`/recetas/${id}/archivo`, archivo, { headers: { 'Content-Type': archivo.type, 'X-Nombre-Archivo': encodeURIComponent(archivo.name) } }),
-  archivo: id => api.get(`/recetas/${id}/archivo`, { responseType: 'blob' })
+  archivo: id => api.get(`/recetas/${id}/archivo`, { responseType: 'blob' }),
+  enlace: id => api.post(`/recetas/${id}/enlace`)
+};
+
+// Pública (sin sesión): receta compartida por WhatsApp
+export const recetaPublicaAPI = {
+  ver: token => api.get(`/receta-publica/${token}`)
 };
 
 export const turnosAPI = {
