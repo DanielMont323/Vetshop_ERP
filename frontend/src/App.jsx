@@ -34,6 +34,7 @@ const Directorio = lazy(() => import('./pages/Directorio'));
 const Promociones = lazy(() => import('./pages/Promociones'));
 const Recordatorios = lazy(() => import('./pages/Recordatorios'));
 const Cumpleanos = lazy(() => import('./pages/Cumpleanos'));
+const Estetica = lazy(() => import('./pages/Estetica'));
 const Pedidos = lazy(() => import('./pages/Pedidos'));
 const Autorizaciones = lazy(() => import('./pages/Autorizaciones'));
 import MiAvance from './components/metas/MiAvance';
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="/promociones" element={<Promociones />} />
             <Route path="/pedidos" element={<Protegida permisos={['recepcion:registrar']}><Pedidos /></Protegida>} />
             <Route path="/recordatorios" element={<Protegida permisos={['clientes:registrar']}><Recordatorios /></Protegida>} />
+            <Route path="/estetica" element={<Protegida permisos={['estetica:registrar']}><Estetica /></Protegida>} />
             <Route path="/cumpleanos" element={<Protegida permisos={['clientes:registrar']}><Cumpleanos /></Protegida>} />
             <Route path="/existencias" element={<Protegida permisos={['existencias:ver']}><Existencias /></Protegida>} />
             <Route path="/compras" element={<Protegida permisos={['recepcion:registrar']}><Compras /></Protegida>} />

@@ -9,6 +9,7 @@ const Cliente = require('../models/Cliente');
 const Aplicacion = require('../models/Aplicacion');
 const Venta = require('../models/Venta');
 const Receta = require('../models/Receta');
+const ServicioEstetica = require('../models/ServicioEstetica');
 const { sucursalDeEscritura } = require('../helpers/alcance');
 const { solicitudInvalida, noEncontrado, conflicto } = require('../helpers/errores');
 const { escaparRegex } = require('../helpers/texto');
@@ -88,17 +89,22 @@ const deDia = ymd => new Date(`${ymd}T19:00:00Z`);
 async function obtener(mascotaId) {
   const mascota = await cargarMascota(mascotaId);
   const cliente = await Cliente.findById(mascota.cliente).select('nombre whatsapp telefono').lean();
-  const [visitas, aplicaciones, recetas, ventas] = await Promise.all([
+  const [visitas, aplicaciones, recetas, ventas, esteticas] = await Promise.all([
     Visita.find({ mascota: mascota._id }).sort({ fecha: -1 }).limit(LIMITE).lean(),
     Aplicacion.find({ mascota: mascota._id, anulada: false }).sort({ fecha: -1 }).limit(LIMITE).lean(),
     cliente ? recetasDe(mascota, cliente) : [],
-    ventasDe(mascota)
+    ventasDe(mascota),
+    ServicioEstetica.find({ mascota: mascota._id }).sort({ fecha: -1 }).limit(LIMITE).lean()
   ]);
   const linea = [
     ...visitas.map(v => ({ tipo: 'visita', id: v._id, fecha: v.fecha, visita: visitaPublica(v) })),
     ...aplicaciones.map(a => ({
       tipo: a.tipo, id: a._id, fecha: deDia(a.fecha), titulo: a.nombre,
       detalle: [a.lote && `Lote ${a.lote}`, a.peso && `${a.peso / 1000} kg`, a.proximaFecha && `próxima ${a.proximaFecha}`].filter(Boolean).join(' · ')
+    })),
+    ...esteticas.map(s => ({
+      tipo: 'estetica', id: s._id, fecha: s.fecha, titulo: s.servicios.join(', '),
+      detalle: [s.estadoPelo && `pelo ${s.estadoPelo}`, s.comportamiento, ...(s.hallazgos || []).map(h => h.replace('_', ' ')), s.condicion, `atendió ${s.atendio}`].filter(Boolean).join(' · ')
     })),
     ...recetas.map(r => ({
       tipo: 'receta', id: r._id, fecha: r.fechaReceta, titulo: `Receta R-${r.folio} · ${r.medico.nombre}`,

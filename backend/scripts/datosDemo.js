@@ -14,6 +14,7 @@ const { conTransaccion } = require('../helpers/transaccion');
 const { formatearLocal } = require('../helpers/fechas');
 const { sembrarFase2 } = require('./datosDemoFase2');
 const { sembrarFase3 } = require('./datosDemoFase3');
+const { sembrarEstetica } = require('./datosDemoEstetica');
 
 const CATALOGO = [
   { sku: 'CRQ-AD-20', codigoBarras: '7500000000011', nombre: 'Croquetas Perro Adulto (prueba)', categoria: 'alimento', unidad: 'pieza', presentacion: 'Costal 20 kg', iva: 'tasa_0', precios: { publico: 129900, mayoreo: 115000, clinica: 112000 } },
@@ -100,6 +101,7 @@ async function sembrar({ password, pinDueno, pinMedico }) {
   ]);
   await sembrarFase2({ centro, norte, almacen, productos, pinDueno, pinMedico });
   await sembrarFase3();
+  await sembrarEstetica();
   return usuarios.map(u => u.usuario);
 }
 

@@ -48,6 +48,7 @@ const RUTAS_OPERATIVAS = [
   ['/api/recordatorios', require('./routes/recordatorios')],
   ['/api/carnet', require('./routes/carnet')],
   ['/api/expediente', require('./routes/expediente')],
+  ['/api/estetica', require('./routes/estetica')],
   ['/api/pedidos', require('./routes/pedidos')],
   ['/api/autorizaciones', require('./routes/autorizaciones')]
 ];

@@ -55,6 +55,7 @@ function normalizarCaducidad(caducidad) {
 function validarLoteYCaducidad(producto, { lote: loteTexto, caducidad: caducidadTexto }, { fecha = new Date(), permitirCaducado = false } = {}) {
   const lote = (loteTexto || '').trim() || undefined;
   const caducidad = normalizarCaducidad(caducidadTexto);
+  if (producto.categoria === 'servicio') throw solicitudInvalida(`${producto.nombre} es un servicio: no lleva inventario`);
   if (EXIGEN_LOTE.has(producto.categoria) && !lote) throw solicitudInvalida(`${producto.nombre}: indica el lote`);
   if (EXIGEN_CADUCIDAD.has(producto.categoria) && !caducidad) throw solicitudInvalida(`${producto.nombre}: indica la caducidad`);
   if (caducidad && estaCaducado(caducidad, fecha) && !permitirCaducado) {

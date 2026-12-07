@@ -231,6 +231,14 @@ export const expedienteAPI = {
   anularVisita: (id, motivo) => api.post(`/expediente/visitas/${id}/anular`, { motivo })
 };
 
+// Estética: agenda por sucursal y registro de servicios
+export const esteticaAPI = {
+  agenda: params => api.get('/estetica/citas', { params }),
+  crearCita: datos => api.post('/estetica/citas', datos),
+  actualizarCita: (id, datos) => api.patch(`/estetica/citas/${id}`, datos),
+  registrar: datos => api.post('/estetica/servicios', datos)
+};
+
 export const carnetPublicoAPI = {
   ver: token => api.get(`/carnet-publico/${token}`)
 };

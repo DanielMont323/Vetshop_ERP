@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { ArrowLeftRight, BadgePercent, BarChart3, Bell, BookUser, Cake, ClipboardList, HandCoins, Landmark, Receipt, Thermometer, Settings, ShieldCheck, Boxes, Calculator, FileText, Package, ReceiptText, ShoppingCart, Tags, Truck, Users } from 'lucide-react';
+import { ArrowLeftRight, BadgePercent, BarChart3, Bell, BookUser, Cake, ClipboardList, HandCoins, Landmark, Receipt, Scissors, Thermometer, Settings, ShieldCheck, Boxes, Calculator, FileText, Package, ReceiptText, ShoppingCart, Tags, Truck, Users } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 // Secciones del menú según los permisos del usuario
@@ -15,6 +15,7 @@ export function useSecciones() {
     (puede('clientes:registrar') || puede('clientes:gestionar')) && ['/clientes', 'Clientes', BookUser],
     puede('clientes:registrar') && ['/recordatorios', 'Recordatorios', Bell],
     puede('clientes:registrar') && ['/cumpleanos', 'Cumpleaños', Cake],
+    puede('estetica:registrar') && ['/estetica', 'Estética', Scissors],
     (puede('cobranza:ver') || puede('cobranza:registrar_abono')) && ['/cobranza', 'Cobranza', HandCoins],
     puede('facturacion:emitir') && ['/facturas', 'Facturas', Receipt],
     puede('recetas:capturar') && ['/recetas', 'Recetas', FileText],

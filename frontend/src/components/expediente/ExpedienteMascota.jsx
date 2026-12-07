@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ClipboardList, FileText, Plus, ShoppingBag, Stethoscope, Syringe, X } from 'lucide-react';
+import { ClipboardList, FileText, Plus, Scissors, ShoppingBag, Stethoscope, Syringe, X } from 'lucide-react';
 import { expedienteAPI, mensajeDeError } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDialogo } from '../../contexts/DialogoContext';
@@ -9,9 +9,9 @@ import { describirMascota } from '../mascotas/ListaMascotas';
 import { MOTIVOS_VISITA } from './motivos';
 import VisitaFormulario from './VisitaFormulario';
 
-const FILTROS = [['todo', 'Todo'], ['visita', 'Visitas'], ['carnet', 'Carnet'], ['receta', 'Recetas'], ['compra', 'Compras']];
-const ICONOS = { visita: Stethoscope, vacuna: Syringe, desparasitacion: Syringe, receta: FileText, compra: ShoppingBag };
-const ETIQUETA = { vacuna: 'Vacuna', desparasitacion: 'Desparasitación', receta: 'Receta', compra: 'Compra' };
+const FILTROS = [['todo', 'Todo'], ['visita', 'Visitas'], ['carnet', 'Carnet'], ['estetica', 'Estética'], ['receta', 'Recetas'], ['compra', 'Compras']];
+const ICONOS = { visita: Stethoscope, vacuna: Syringe, desparasitacion: Syringe, receta: FileText, compra: ShoppingBag, estetica: Scissors };
+const ETIQUETA = { vacuna: 'Vacuna', desparasitacion: 'Desparasitación', receta: 'Receta', compra: 'Compra', estetica: 'Estética' };
 const pasa = (filtro, tipo) => filtro === 'todo' || filtro === tipo || (filtro === 'carnet' && (tipo === 'vacuna' || tipo === 'desparasitacion'));
 
 function Visita({ v, alAnular }) {

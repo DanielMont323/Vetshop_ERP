@@ -38,7 +38,7 @@ async function sucursalesDelAlcance(alcance) {
  * Incluye los productos SIN existencia que tienen mínimo en la sucursal (para la alerta de bajo mínimo).
  */
 async function listar(alcance, { q, categoria, estado, ahora = new Date() } = {}) {
-  const filtroProductos = filtroBusqueda({ q, categoria });
+  const filtroProductos = { ...filtroBusqueda({ q, categoria }), ...(!categoria && { categoria: { $ne: 'servicio' } }) };
   const productos = await Producto.find(filtroProductos).lean();
   const porId = new Map(productos.map(p => [String(p._id), p]));
   const sucursales = await sucursalesDelAlcance(alcance);

@@ -24,7 +24,8 @@ let token, centro;
 test('sembrar crea usuarios con PIN, catálogo con precios, inventario con alertas, proveedores y clientes', async () => {
   const usuarios = await sembrar({ password: 'Demo-12345', pinDueno: '2468', pinMedico: '1357' });
   expect(usuarios).toEqual(['dueno.demo', 'cajero.centro', 'cajero.norte', 'almacen.demo', 'medico.demo']);
-  expect(await Producto.countDocuments({})).toBe(5);
+  expect(await Producto.countDocuments({ categoria: { $ne: 'servicio' } })).toBe(5);
+  expect(await Producto.countDocuments({ categoria: 'servicio' })).toBe(5);
 
   const login = await h.login('dueno.demo', 'Demo-12345');
   expect(login.status).toBe(200);
@@ -99,7 +100,7 @@ test('Fase 3: promociones, lealtad, mascotas, recordatorios, gastos de caja, ped
   expect(movimientos).toEqual(expect.arrayContaining(['acumulo', 'canje']));
   expect((await get(`/api/mascotas?cliente=${ana.id}`)).body.datos.map(m => m.nombre)).toEqual(['Max', 'Michi']);
 
-  expect((await get('/api/recordatorios?vista=hoy')).body.datos).toHaveLength(3);
+  expect((await get('/api/recordatorios?vista=hoy')).body.datos).toHaveLength(4); // incluye la cita de estética de mañana
   expect((await get('/api/recordatorios?vista=proximos')).body.datos).toHaveLength(1);
   expect((await get('/api/recordatorios?vista=avisados')).body.datos).toHaveLength(1);
 

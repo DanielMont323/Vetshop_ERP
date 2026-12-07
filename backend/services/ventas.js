@@ -241,11 +241,15 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
       // Toda venta pertenece al turno abierto de quien cobra (y la caja es la de ese turno)
       const turno = await turnos.turnoParaVender(sucursal, actor._id, fecha, session);
 
-      const consumo = await inventario.consumirFefo(
+      // Los servicios (estética…) no llevan inventario: salen sin lotes y con costo 0
+      const servicios = new Set((await Producto.find({ _id: { $in: partidas.map(p => p.producto) }, categoria: 'servicio' }).select('_id').session(session).lean()).map(p => String(p._id)));
+      const conInventario = partidas.map((p, i) => ({ p, i })).filter(({ p }) => !servicios.has(String(p.producto)));
+      for (const p of partidas) if (servicios.has(String(p.producto))) Object.assign(p, { lotes: [], costo: 0 });
+      const consumo = conInventario.length === 0 ? [] : await inventario.consumirFefo(
         {
           sucursal, tipo: 'venta', usuario: actor._id, fecha,
           referencia: { modelo: 'Venta', id: ventaId },
-          partidas: partidas.map((p, i) => ({ producto: p.producto, cantidad: p.cantidad, partida: i, ...(p.promocion?.lote && { lotePreferido: p.promocion.lote }) }))
+          partidas: conInventario.map(({ p, i }) => ({ producto: p.producto, cantidad: p.cantidad, partida: i, ...(p.promocion?.lote && { lotePreferido: p.promocion.lote }) }))
         },
         session
       );

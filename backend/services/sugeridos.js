@@ -91,7 +91,7 @@ async function calcular(alcance, { dias = 30, cobertura = 15, categoria, todos =
     Sucursal.find({ tipo: 'almacen', activa: true, _id: { $ne: sucursal } }).select('nombre').lean()
   ]);
   const [productos, vendido, existencia, camino, habitual, enAlmacenes] = await Promise.all([
-    Producto.find({ activo: true, ...(categoria && { categoria }) }).lean(),
+    Producto.find({ activo: true, categoria: categoria || { $ne: 'servicio' } }).lean(),
     vendidoPorProducto(sucursal, new Date(ahora.getTime() - dias * DIA_MS), ahora),
     existenciaPorProducto([sucursal], limiteUtil, ahora),
     enCamino(sucursal),
