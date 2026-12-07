@@ -6,10 +6,11 @@ const { solicitudInvalida, noEncontrado } = require('../helpers/errores');
 const auditoria = require('./auditoria');
 
 const aId = id => new mongoose.Types.ObjectId(String(id));
-const CAMPOS = ['nombre', 'especie', 'raza', 'sexo', 'nacimiento', 'peso', 'notas', 'activa'];
+const CAMPOS = ['nombre', 'especie', 'raza', 'sexo', 'tamano', 'color', 'esterilizada', 'nacimiento', 'peso', 'notas', 'activa'];
 
 const publica = m => ({
   id: m._id, cliente: m.cliente, nombre: m.nombre, especie: m.especie, raza: m.raza || '', sexo: m.sexo || '',
+  tamano: m.tamano || '', color: m.color || '', esterilizada: Boolean(m.esterilizada),
   nacimiento: m.nacimiento || null, peso: m.peso ?? null, notas: m.notas || '', activa: m.activa
 });
 

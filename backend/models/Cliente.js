@@ -5,6 +5,14 @@ const { CLAVES_LISTA } = require('./ListaPrecios');
 const { RE_RFC } = require('./Proveedor');
 const { REGIMENES, USOS_CFDI, RE_CP } = require('../config/sat');
 
+const RE_CUMPLE = /^(\d{4}-)?(\d{2})-(\d{2})$/;
+function fechaValida(v) {
+  const [, anio, mes, dia] = RE_CUMPLE.exec(v);
+  const a = anio ? Number(anio.slice(0, 4)) : 2024; // año bisiesto: admite 29 de febrero
+  const d = new Date(Date.UTC(a, Number(mes) - 1, Number(dia)));
+  return d.getUTCMonth() === Number(mes) - 1 && d.getUTCDate() === Number(dia) && (!anio || a >= 1900);
+}
+
 const TIPOS = ['publico', 'clinica', 'veterinaria', 'petshop', 'estetica', 'empleado'];
 const entero = (min, max) => ({ type: Number, min, max, validate: { validator: v => v === undefined || Number.isSafeInteger(v), message: 'Debe ser un entero' } });
 
@@ -45,6 +53,8 @@ const clienteSchema = new mongoose.Schema(
     whatsapp: { type: String, trim: true, match: [/^\d{10}$/, 'WhatsApp: 10 dígitos'] },
     direccion: { type: String, trim: true, maxlength: 300 },
     notas: { type: String, trim: true, maxlength: 500 },
+    // Cumpleaños: 'MM-DD' o, si se sabe el año, 'AAAA-MM-DD'
+    cumpleanos: { type: String, trim: true, match: [RE_CUMPLE, 'Cumpleaños: MM-DD o AAAA-MM-DD'], validate: { validator: v => !v || fechaValida(v), message: 'Cumpleaños: fecha inválida' } },
     esPublicoGeneral: { type: Boolean, default: false },
     credito: { type: creditoSchema, default: () => ({}) },
     fiscal: { type: fiscalSchema, default: () => ({}) },
@@ -67,8 +77,11 @@ clienteSchema.index({ 'credito.activo': 1 });
 clienteSchema.pre('validate', function () {
   if (this.rfc === '') this.rfc = undefined;
   if (this.whatsapp === '') this.whatsapp = undefined;
+  if (this.cumpleanos === '') this.cumpleanos = undefined;
   if (this.esPublicoGeneral && this.credito?.activo) this.invalidate('credito.activo', '"Público en general" no puede tener crédito');
 });
 
 module.exports = mongoose.model('Cliente', clienteSchema, 'clientes');
 module.exports.TIPOS = TIPOS;
+module.exports.RE_CUMPLE = RE_CUMPLE;
+module.exports.fechaValida = fechaValida;

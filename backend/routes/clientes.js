@@ -8,7 +8,7 @@ const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const { soloClientesDeMostrador } = require('../config/permisos');
 const clientes = require('../services/clientes');
-const { TIPOS } = require('../models/Cliente');
+const { TIPOS, RE_CUMPLE, fechaValida } = require('../models/Cliente');
 const { CLAVES_LISTA } = require('../models/ListaPrecios');
 const { RE_RFC } = require('../models/Proveedor');
 const { REGIMENES, USOS_CFDI, RE_CP } = require('../config/sat');
@@ -19,7 +19,8 @@ const entero = (min, max) => v => Number.isSafeInteger(v) && v >= min && v <= ma
 const reglasContacto = [
   body('whatsapp').optional().isString().trim().custom(v => v === '' || /^\d{10}$/.test(v)).withMessage('WhatsApp: 10 dígitos'),
   body('direccion').optional().isString().trim().isLength({ max: 300 }),
-  body('notas').optional().isString().trim().isLength({ max: 500 })
+  body('notas').optional().isString().trim().isLength({ max: 500 }),
+  body('cumpleanos').optional().isString().trim().custom(v => v === '' || (RE_CUMPLE.test(v) && fechaValida(v))).withMessage('Cumpleaños: MM-DD o AAAA-MM-DD')
 ];
 
 function reglas(opcional) {

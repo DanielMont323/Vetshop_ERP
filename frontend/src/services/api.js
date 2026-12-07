@@ -165,6 +165,10 @@ export const promocionesAPI = {
   actualizar: (id, datos) => api.patch(`/promociones/${id}`, datos)
 };
 
+export const cumpleanosAPI = {
+  listar: rango => api.get('/cumpleanos', { params: { rango } })
+};
+
 export const configuracionAPI = {
   obtener: () => api.get('/configuracion'),
   actualizar: datos => api.put('/configuracion', datos),

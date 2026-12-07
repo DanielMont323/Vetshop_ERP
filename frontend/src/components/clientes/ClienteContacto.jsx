@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { clientesAPI, mensajeDeError } from '../../services/api';
+import CampoCumpleanos from './CampoCumpleanos';
 
 const campo = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2';
 
@@ -10,17 +11,18 @@ const campo = 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2';
 export default function ClienteContacto({ cliente, alCerrar, alGuardar }) {
   const [f, setF] = useState({
     nombre: cliente?.nombre || '', telefono: cliente?.telefono || '', whatsapp: cliente?.whatsapp || '',
-    email: cliente?.email || '', direccion: cliente?.direccion || '', notas: cliente?.notas || ''
+    email: cliente?.email || '', direccion: cliente?.direccion || '', notas: cliente?.notas || '', cumpleanos: cliente?.cumpleanos || ''
   });
+  const [cumpleCompleto, setCumpleCompleto] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const cambiar = (k, v) => setF(x => ({ ...x, [k]: v }));
-  const errorWa = f.whatsapp && !/^\d{10}$/.test(f.whatsapp) ? 'WhatsApp: 10 dígitos' : null;
+  const errorWa = f.whatsapp && !/^\d{10}$/.test(f.whatsapp) ? 'WhatsApp: 10 dígitos' : !cumpleCompleto ? 'Cumpleaños: elige el día y el mes' : null;
 
   const enviar = async e => {
     e.preventDefault();
     if (errorWa) return;
     setEnviando(true);
-    const contacto = { telefono: f.telefono.trim(), whatsapp: f.whatsapp, email: f.email.trim(), direccion: f.direccion.trim(), notas: f.notas.trim() };
+    const contacto = { telefono: f.telefono.trim(), whatsapp: f.whatsapp, email: f.email.trim(), direccion: f.direccion.trim(), notas: f.notas.trim(), cumpleanos: f.cumpleanos };
     try {
       const { data } = cliente
         ? await clientesAPI.contacto(cliente.id, contacto)
@@ -52,6 +54,8 @@ export default function ClienteContacto({ cliente, alCerrar, alGuardar }) {
             <input className={campo} inputMode="numeric" value={f.whatsapp} onChange={e => cambiar('whatsapp', e.target.value.replace(/\D/g, '').slice(0, 10))} /></label>
           <label className="sm:col-span-2 block text-sm"><span className="font-medium">Dirección</span>
             <input className={campo} value={f.direccion} onChange={e => cambiar('direccion', e.target.value)} maxLength={300} placeholder="Calle, número, colonia" /></label>
+          <div className="sm:col-span-2 block text-sm"><span className="font-medium">Cumpleaños</span>
+            <CampoCumpleanos valor={f.cumpleanos} onChange={(v, completo) => { cambiar('cumpleanos', v); setCumpleCompleto(completo); }} /></div>
           <label className="sm:col-span-2 block text-sm"><span className="font-medium">Correo</span>
             <input type="email" className={campo} value={f.email} onChange={e => cambiar('email', e.target.value)} /></label>
           <label className="sm:col-span-2 block text-sm"><span className="font-medium">Notas</span>

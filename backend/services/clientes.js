@@ -6,9 +6,9 @@ const { noEncontrado, solicitudInvalida } = require('../helpers/errores');
 const { normalizar } = require('../helpers/texto');
 const auditoria = require('./auditoria');
 
-const CAMPOS = ['nombre', 'tipo', 'listaPrecios', 'rfc', 'telefono', 'email', 'whatsapp', 'direccion', 'notas', 'activo'];
+const CAMPOS = ['nombre', 'tipo', 'listaPrecios', 'rfc', 'telefono', 'email', 'whatsapp', 'direccion', 'notas', 'cumpleanos', 'activo'];
 // Lo que puede capturar la caja (clientes:registrar): solo contacto, nunca crédito ni lista de precios
-const CAMPOS_CONTACTO = ['telefono', 'whatsapp', 'email', 'direccion', 'notas'];
+const CAMPOS_CONTACTO = ['telefono', 'whatsapp', 'email', 'direccion', 'notas', 'cumpleanos'];
 const CAMPOS_CREDITO = ['activo', 'limite', 'dias', 'bonificacionProntoPago', 'diasProntoPago'];
 const CAMPOS_FISCAL = ['razonSocial', 'regimen', 'codigoPostal', 'usoCfdi'];
 const NOMBRE_PUBLICO_GENERAL = 'Público en general';
@@ -24,6 +24,7 @@ const publico = c => ({
   whatsapp: c.whatsapp || '',
   direccion: c.direccion || '',
   notas: c.notas || '',
+  cumpleanos: c.cumpleanos || '',
   esPublicoGeneral: Boolean(c.esPublicoGeneral),
   lealtad: { puntos: c.lealtad?.puntos || 0, costales: c.lealtad?.costales || 0 },
   credito: {

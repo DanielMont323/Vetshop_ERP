@@ -14,6 +14,7 @@ export const DIAS_ANTES = { cita: 5, alimento: 3, desparasitante: 3, vacuna: 5, 
 export const REPETIR_POR_DEFECTO = { cita: '', alimento: '30', desparasitante: '90', vacuna: '365', medicamento: '', otro: '' };
 
 export const ESPECIES = { perro: 'Perro', gato: 'Gato', ave: 'Ave', roedor: 'Roedor', reptil: 'Reptil', otro: 'Otro' };
+export const TAMANOS = { mini: 'Mini', chico: 'Chico', mediano: 'Mediano', grande: 'Grande', gigante: 'Gigante' };
 
 export const enlaceWhatsapp = (numero, texto = '') => `https://wa.me/52${numero}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 
