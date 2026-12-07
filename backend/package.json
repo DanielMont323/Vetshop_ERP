@@ -17,7 +17,8 @@
     "plantilla-importacion": "node scripts/plantillaImportacion.js",
     "seed-demo": "node scripts/seedDemo.js",
     "preparar-bd": "node scripts/prepararBD.js",
-    "demo-fase3": "node scripts/demoFase3.js"
+    "demo-fase3": "node scripts/demoFase3.js",
+    "demo-estetica": "node scripts/demoEstetica.js"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

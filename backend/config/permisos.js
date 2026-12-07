@@ -59,6 +59,8 @@ const PERMISOS = [
   'carnet:registrar',
   // Expediente clínico: visitas y línea de tiempo de la mascota
   'expediente:registrar',
+  // Estética: agenda de citas y registro de servicios
+  'estetica:registrar',
   // Facturación (CFDI)
   'facturacion:emitir',
   'facturacion:cancelar',
@@ -70,7 +72,7 @@ const MATRIZ = {
   cajero: [
     'ventas:cobrar', 'ventas:ver_propias_del_dia', 'ventas:clientes_registrados', 'existencias:ver', 'corte:capturar_conteo', 'catalogo:ver', 'recetas:capturar',
     'credito:vender', 'cobranza:registrar_abono', 'cadena_frio:capturar', 'facturacion:emitir', 'clientes:registrar',
-    'traspasos:recibir', 'carnet:registrar', 'expediente:registrar'
+    'traspasos:recibir', 'carnet:registrar', 'expediente:registrar', 'estetica:registrar'
   ],
   almacen: [
     'inventario:entradas',

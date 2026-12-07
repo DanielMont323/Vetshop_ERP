@@ -51,7 +51,8 @@ export const NOMBRES_CATEGORIA = {
   alimento: 'Alimento',
   accesorio: 'Accesorio',
   higiene: 'Higiene',
-  otro: 'Otro'
+  otro: 'Otro',
+  servicio: 'Servicio (sin inventario)'
 };
 
 export const NOMBRES_IVA = { tasa_16: 'IVA 16 %', tasa_0: 'IVA 0 %', exento: 'Exento' };

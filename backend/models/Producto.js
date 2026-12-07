@@ -5,7 +5,8 @@
 const mongoose = require('mongoose');
 const { normalizar } = require('../helpers/texto');
 
-const CATEGORIAS = ['medicamento', 'biologico', 'alimento', 'accesorio', 'higiene', 'otro'];
+// 'servicio' (baño, corte…): se vende en la caja pero NO lleva inventario (sin lotes ni existencias)
+const CATEGORIAS = ['medicamento', 'biologico', 'alimento', 'accesorio', 'higiene', 'otro', 'servicio'];
 const UNIDADES = ['pieza', 'kg'];
 const TIPOS_IVA = ['tasa_16', 'tasa_0', 'exento'];
 const PUNTOS_BASE_IVA = { tasa_16: 1600, tasa_0: 0, exento: 0 };
