@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { PawPrint, Pencil, Plus, Syringe } from 'lucide-react';
+import { ClipboardList, PawPrint, Pencil, Plus, Syringe } from 'lucide-react';
 import { mascotasAPI, mensajeDeError } from '../../services/api';
 import { formatearFecha } from '../../utils/formato';
 import { ESPECIES, TAMANOS } from '../../utils/recordatorios';
 import MascotaFormulario from './MascotaFormulario';
 import CarnetMascota from '../carnet/CarnetMascota';
+import ExpedienteMascota from '../expediente/ExpedienteMascota';
 
 // Edad aproximada a partir de 'AAAA-MM-DD'
 export function edad(nacimiento) {
@@ -31,6 +32,7 @@ export function describirMascota(m) {
 export default function ListaMascotas({ clienteId, mascotas, alCambiar, propietario = '', telefono = '' }) {
   const [editando, setEditando] = useState(null); // null | 'nueva' | mascota
   const [carnet, setCarnet] = useState(null);
+  const [expediente, setExpediente] = useState(null);
 
   const baja = async m => {
     try {
@@ -57,6 +59,7 @@ export default function ListaMascotas({ clienteId, mascotas, alCambiar, propieta
               {m.notas && <p className="text-xs text-slate-500">{m.notas}</p>}
             </div>
             <div className="ml-auto flex shrink-0 gap-3">
+              <button type="button" onClick={() => setExpediente(m)} className="flex items-center gap-1 text-xs text-emerald-700 underline"><ClipboardList size={12} aria-hidden="true" /> Expediente</button>
               <button type="button" onClick={() => setCarnet(m)} className="flex items-center gap-1 text-xs text-emerald-700 underline"><Syringe size={12} aria-hidden="true" /> Carnet</button>
               <button type="button" onClick={() => setEditando(m)} className="flex items-center gap-1 text-xs text-emerald-700 underline"><Pencil size={12} aria-hidden="true" /> Editar</button>
               <button type="button" onClick={() => baja(m)} className="text-xs text-slate-500 underline">Dar de baja</button>
@@ -64,6 +67,7 @@ export default function ListaMascotas({ clienteId, mascotas, alCambiar, propieta
           </li>
         ))}
       </ul>
+      {expediente && <ExpedienteMascota mascota={expediente} alCerrar={() => setExpediente(null)} alCambiar={alCambiar} />}
       {carnet && <CarnetMascota mascota={carnet} propietario={propietario} telefono={telefono} alCerrar={() => setCarnet(null)} alCambiar={alCambiar} />}
       {editando && (
         <MascotaFormulario clienteId={clienteId} mascota={editando === 'nueva' ? null : editando} alCerrar={() => setEditando(null)} alGuardar={alCambiar} />

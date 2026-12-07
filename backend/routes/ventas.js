@@ -70,6 +70,7 @@ router.post(
     body('vendedor').optional().isMongoId().withMessage('Vendedor inválido'),
     body('envio').optional().custom(v => v && typeof v === 'object' && /^[a-f\d]{24}$/i.test(String(v.vendedor || ''))).withMessage('Elige quién atendió la venta en línea'),
     body('envio.direccion').optional().isString().trim().isLength({ max: 300 }),
+    body('mascota').optional({ values: 'falsy' }).isMongoId().withMessage('Mascota inválida'),
     ...reglasPartidas,
     body('pagos').isArray({ min: 1, max: 5 }).withMessage('Indica de 1 a 5 pagos'),
     body('pagos.*.metodo').isIn(METODOS_PAGO).withMessage(`Método de pago inválido (${METODOS_PAGO.join(', ')})`),

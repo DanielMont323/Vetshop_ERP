@@ -10,6 +10,7 @@ const Usuario = require('../models/Usuario');
 const VentaEnEspera = require('../models/VentaEnEspera');
 const Producto = require('../models/Producto');
 const Cliente = require('../models/Cliente');
+const Mascota = require('../models/Mascota');
 const { siguienteFolio } = require('../models/Contador');
 const { conTransaccion } = require('../helpers/transaccion');
 const { conAlcance, sucursalDeEscritura } = require('../helpers/alcance');
@@ -147,6 +148,7 @@ const publica = v => ({
   vendedor: v.vendedor ? { id: v.vendedor, nombre: v.vendedorNombre } : { id: v.cajero, nombre: v.cajeroNombre },
   envio: v.envio ? { vendedor: { id: v.envio.vendedor, nombre: v.envio.vendedorNombre }, direccion: v.envio.direccion || '', porcentaje: v.envio.porcentaje, comision: v.envio.comision } : null,
   cliente: { id: v.cliente, nombre: v.clienteNombre },
+  mascota: v.mascota ? { id: v.mascota, nombre: v.mascotaNombre } : null,
   listaPrecios: v.listaPrecios,
   partidas: v.partidas,
   subtotal: v.subtotal,
@@ -182,6 +184,12 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
   // Precálculo fuera de la transacción para validar y pedir el PIN solo si hace falta
   const clientePrevio = await cargarCliente(datos.cliente);
   validarClienteParaCajero(actor, clientePrevio);
+  // Compra para una mascota del cliente (expediente)
+  let mascota = null;
+  if (datos.mascota) {
+    mascota = await Mascota.findById(datos.mascota).lean();
+    if (!mascota || !mascota.activa || !mascota.cliente.equals(clientePrevio._id)) throw solicitudInvalida('La mascota no es de ese cliente');
+  }
   const partidasPrevias = await armarPartidas(datos.partidas, clientePrevio.listaPrecios, null, { sucursal });
   const cfg = await configuracion.obtener();
   const { motivos } = cfg.descuentos;
@@ -287,6 +295,7 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
             }
           }),
           cliente: cliente._id, clienteNombre: cliente.nombre, listaPrecios: cliente.listaPrecios,
+          ...(mascota && { mascota: mascota._id, mascotaNombre: mascota.nombre }),
           partidas, ...sumas, costo: partidas.reduce((s, p) => s + p.costo, 0),
           pagos: datos.pagos, cambio, autorizacionDescuento: autorizador?.id, autorizacionCredito: autorizadorCredito?.id,
           claveOperacion: datos.claveOperacion, fecha, ...(resultadoLealtad && { lealtad: resultadoLealtad })

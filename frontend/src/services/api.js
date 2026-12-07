@@ -224,6 +224,13 @@ export const carnetAPI = {
   enlace: mascota => api.post(`/carnet/mascota/${mascota}/enlace`)
 };
 
+// Expediente clínico de la mascota (visitas + línea de tiempo)
+export const expedienteAPI = {
+  obtener: mascota => api.get(`/expediente/mascota/${mascota}`),
+  registrarVisita: datos => api.post('/expediente/visitas', datos),
+  anularVisita: (id, motivo) => api.post(`/expediente/visitas/${id}/anular`, { motivo })
+};
+
 export const carnetPublicoAPI = {
   ver: token => api.get(`/carnet-publico/${token}`)
 };

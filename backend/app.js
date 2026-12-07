@@ -47,6 +47,7 @@ const RUTAS_OPERATIVAS = [
   ['/api/facturas', require('./routes/facturas')],
   ['/api/recordatorios', require('./routes/recordatorios')],
   ['/api/carnet', require('./routes/carnet')],
+  ['/api/expediente', require('./routes/expediente')],
   ['/api/pedidos', require('./routes/pedidos')],
   ['/api/autorizaciones', require('./routes/autorizaciones')]
 ];
