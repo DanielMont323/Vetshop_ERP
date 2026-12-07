@@ -39,6 +39,10 @@ const configuracionSchema = new mongoose.Schema(
       },
       topeGastoSinPin: { type: Number, min: 0, default: 30000, validate: { validator: Number.isSafeInteger, message: 'Centavos enteros' } }
     },
+    // Comisión (puntos base sobre el total sin IVA) para quien atiende ventas en línea, en ventas con envío a domicilio
+    comisiones: {
+      envioDomicilio: { type: Number, min: 0, max: 5000, default: 0, validate: { validator: Number.isSafeInteger, message: 'Puntos base enteros' } }
+    },
     lealtad: {
       activa: { type: Boolean, default: true },
       valorPunto: { type: Number, min: 1, max: 10000, default: 10, validate: { validator: Number.isSafeInteger, message: 'Centavos enteros' } }, // 10 = $0.10

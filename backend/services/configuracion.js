@@ -8,6 +8,7 @@ const auditoria = require('./auditoria');
 const publica = c => ({
   caja: { conceptosGasto: c.caja.conceptosGasto, topeGastoSinPin: c.caja.topeGastoSinPin },
   descuentos: { motivos: (c.descuentos?.motivos || []).map(m => ({ nombre: m.nombre, maximo: m.maximo, requierePin: m.requierePin })) },
+  comisiones: { envioDomicilio: c.comisiones?.envioDomicilio ?? 0 },
   lealtad: {
     activa: c.lealtad?.activa ?? true,
     valorPunto: c.lealtad?.valorPunto ?? 10,
@@ -56,13 +57,14 @@ const limpiarCache = () => {
   cache = null;
 };
 
-async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {} }) {
+async function actualizar(actor, { caja = {}, descuentos = {}, lealtad = {}, comisiones = {} }) {
   validarLealtad(lealtad);
   return conTransaccion(async session => {
     const c = await obtenerDoc(session);
     const antes = publica(c.toObject());
     if (caja.conceptosGasto !== undefined) c.caja.conceptosGasto = caja.conceptosGasto.map(x => String(x).trim()).filter(Boolean);
     if (caja.topeGastoSinPin !== undefined) c.caja.topeGastoSinPin = caja.topeGastoSinPin;
+    if (comisiones.envioDomicilio !== undefined) c.set('comisiones.envioDomicilio', comisiones.envioDomicilio);
     for (const campo of ['activa', 'valorPunto', 'escalones', 'premiosCostal']) {
       if (lealtad[campo] !== undefined) c.set(`lealtad.${campo}`, lealtad[campo]);
     }

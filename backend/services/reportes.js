@@ -166,15 +166,26 @@ async function preciosEspeciales(alcance, r) {
   return filas.map(({ _id, ...f }) => ({ concepto: _id, ...f }));
 }
 
+// Ventas con envío a domicilio por persona de ventas en línea, con su comisión
+async function porEnvio(alcance, r) {
+  const filas = await Venta.aggregate([
+    matchVentas(alcance, r),
+    { $match: { 'envio.vendedor': { $exists: true } } },
+    { $group: { _id: '$envio.vendedor', nombre: { $last: '$envio.vendedorNombre' }, ventas: { $sum: 1 }, total: { $sum: '$total' }, iva: { $sum: '$iva' }, comision: { $sum: '$envio.comision' } } },
+    { $sort: { total: -1 } }
+  ]);
+  return filas.map(f => ({ vendedor: { id: f._id, nombre: f.nombre }, ventas: f.ventas, total: f.total, base: f.total - f.iva, comision: f.comision }));
+}
+
 async function resumen(alcance, { desde, hasta, agrupar = 'dia' } = {}) {
   const r = rango({ desde, hasta });
-  const [t, periodos, sucursales, cajeros, formas, canales, productos, descuentos, especiales] = await Promise.all([
+  const [t, periodos, sucursales, cajeros, formas, canales, productos, descuentos, especiales, envios] = await Promise.all([
     totales(alcance, r), porPeriodo(alcance, r, agrupar), porSucursal(alcance, r), porCajero(alcance, r),
-    porFormaPago(alcance, r), porCanal(alcance, r), productosMasVendidos(alcance, r), descuentosPorMotivo(alcance, r), preciosEspeciales(alcance, r)
+    porFormaPago(alcance, r), porCanal(alcance, r), productosMasVendidos(alcance, r), descuentosPorMotivo(alcance, r), preciosEspeciales(alcance, r), porEnvio(alcance, r)
   ]);
   return {
     desde: desde || diaLocal(), hasta: hasta || desde || diaLocal(), agrupar, totales: t, periodos, sucursales, cajeros, formasPago: formas, canales, productos,
-    descuentosPorMotivo: descuentos, preciosEspeciales: especiales
+    descuentosPorMotivo: descuentos, preciosEspeciales: especiales, envios
   };
 }
 

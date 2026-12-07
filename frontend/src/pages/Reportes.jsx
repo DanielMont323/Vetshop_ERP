@@ -128,6 +128,25 @@ export default function Reportes() {
           </div>
 
           <TablaMargen titulo={`Por ${AGRUPAR.find(a => a[0] === agrupar)[1].toLowerCase()} (tabla)`} encabezado="Periodo" filas={datos.periodos.filter(f => f.ventas > 0)} nombre={f => etiquetaPeriodo(f.periodo)} />
+          {datos.envios?.length > 0 && (
+            <div className="bg-white rounded-xl shadow overflow-x-auto">
+              <h3 className="font-semibold px-4 pt-3">Envíos a domicilio: comisiones de ventas en línea</h3>
+              <table className="w-full text-sm mt-2">
+                <thead className="bg-slate-100 text-left"><tr><th className="px-3 py-2">Persona</th><th className="px-3 py-2 text-right">Ventas</th><th className="px-3 py-2 text-right">Total</th><th className="px-3 py-2 text-right">Sin IVA</th><th className="px-3 py-2 text-right">Comisión</th></tr></thead>
+                <tbody>
+                  {datos.envios.map(f => (
+                    <tr key={f.vendedor.id} className="border-t border-slate-100">
+                      <td className="px-3 py-2">{f.vendedor.nombre}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{f.ventas}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.total)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatearDinero(f.base)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums font-semibold">{formatearDinero(f.comision)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <div className="grid lg:grid-cols-2 gap-4">
             <TablaMargen titulo="Por sucursal" encabezado="Sucursal" filas={datos.sucursales} nombre={f => f.sucursal.nombre} />
             <TablaMargen titulo="Por cajero" encabezado="Cajero" filas={datos.cajeros} nombre={f => f.cajero.nombre} />

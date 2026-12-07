@@ -6,6 +6,7 @@
 // devuelve la venta ya cobrada en lugar de cobrar dos veces.
 const mongoose = require('mongoose');
 const Venta = require('../models/Venta');
+const Usuario = require('../models/Usuario');
 const VentaEnEspera = require('../models/VentaEnEspera');
 const Producto = require('../models/Producto');
 const Cliente = require('../models/Cliente');
@@ -144,6 +145,7 @@ const publica = v => ({
   turno: v.turno || null,
   cajero: { id: v.cajero, nombre: v.cajeroNombre },
   vendedor: v.vendedor ? { id: v.vendedor, nombre: v.vendedorNombre } : { id: v.cajero, nombre: v.cajeroNombre },
+  envio: v.envio ? { vendedor: { id: v.envio.vendedor, nombre: v.envio.vendedorNombre }, direccion: v.envio.direccion || '', porcentaje: v.envio.porcentaje, comision: v.envio.comision } : null,
   cliente: { id: v.cliente, nombre: v.clienteNombre },
   listaPrecios: v.listaPrecios,
   partidas: v.partidas,
@@ -189,6 +191,13 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
   if (revisarDescuentos(partidasPrevias, motivos)) {
     if (!datos.autorizacion?.usuario && !datos.autorizacion?.solicitud) throw new ErrorApp(403, 'Los descuentos requieren autorización del dueño (usuario y PIN)', 'AUTORIZACION_REQUERIDA');
     autorizador = await verificarPin({ ...datos.autorizacion, permiso: 'autorizar:descuento', sucursal, solicitante: actor._id, operacion: { tipo: 'venta.cobrar', datos } });
+  }
+
+  // Envío a domicilio: quien atiende las ventas en línea cobra comisión sobre el total sin IVA
+  let vendedorEnLinea = null;
+  if (datos.envio?.vendedor) {
+    vendedorEnLinea = await Usuario.findById(datos.envio.vendedor).lean();
+    if (!vendedorEnLinea || !vendedorEnLinea.activo || !vendedorEnLinea.ventasEnLinea) throw solicitudInvalida('Elige a una persona de ventas en línea (Administración → Usuarios)');
   }
 
   // Vendedor distinto del cajero (para las metas)
@@ -270,6 +279,13 @@ async function cobrar(alcance, actor, datos, { verCostos = false } = {}) {
           _id: ventaId, sucursal, serie: SERIE_VENTA, folio,
           caja: turno.caja, turno: turno._id, cajero: actor._id, cajeroNombre: actor.nombre,
           ...(vendedor && { vendedor: vendedor._id, vendedorNombre: vendedor.nombre }),
+          ...(vendedorEnLinea && {
+            envio: {
+              vendedor: vendedorEnLinea._id, vendedorNombre: vendedorEnLinea.nombre, direccion: datos.envio.direccion || undefined,
+              porcentaje: cfg.comisiones?.envioDomicilio || 0,
+              comision: Math.round(((sumas.total - sumas.iva) * (cfg.comisiones?.envioDomicilio || 0)) / 10000)
+            }
+          }),
           cliente: cliente._id, clienteNombre: cliente.nombre, listaPrecios: cliente.listaPrecios,
           partidas, ...sumas, costo: partidas.reduce((s, p) => s + p.costo, 0),
           pagos: datos.pagos, cambio, autorizacionDescuento: autorizador?.id, autorizacionCredito: autorizadorCredito?.id,

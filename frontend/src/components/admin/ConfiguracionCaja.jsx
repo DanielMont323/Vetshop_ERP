@@ -13,6 +13,7 @@ export default function ConfiguracionCaja() {
   const [guardando, setGuardando] = useState(false);
   const [motivos, setMotivos] = useState([]);
   const [lealtad, setLealtad] = useState(null);
+  const [comision, setComision] = useState('');
 
   useEffect(() => {
     configuracionAPI.obtener().then(r => {
@@ -20,6 +21,7 @@ export default function ConfiguracionCaja() {
       setTope(centavosATexto(r.data.datos.caja.topeGastoSinPin));
       setMotivos(r.data.datos.descuentos.motivos.map(m => ({ ...m, maximo: String(m.maximo / 100) })));
       setLealtad({ ...r.data.datos.lealtad, valorPunto: centavosATexto(r.data.datos.lealtad.valorPunto) });
+      setComision(String((r.data.datos.comisiones?.envioDomicilio || 0) / 100));
     }).catch(e => toast.error(mensajeDeError(e, 'No se pudo cargar la configuración')));
   }, []);
 
@@ -45,9 +47,11 @@ export default function ConfiguracionCaja() {
     if (!listaMotivos.length) return toast.error('Deja al menos un motivo de descuento');
     const valorPunto = pesosACentavos(lealtad?.valorPunto);
     if (lealtad && (!valorPunto || Number.isNaN(valorPunto))) return toast.error('Valor del punto: en pesos, por ejemplo 0.10');
+    const envioDomicilio = ['', '0'].includes(comision.trim()) ? 0 : porcentajeAPuntosBase(comision);
+    if (envioDomicilio === undefined || Number.isNaN(envioDomicilio) || envioDomicilio > 5000) return toast.error('Comisión por envío: de 0 a 50 %');
     setGuardando(true);
     try {
-      await configuracionAPI.actualizar({ caja: { conceptosGasto: conceptos, topeGastoSinPin: centavos }, descuentos: { motivos: listaMotivos }, ...(lealtad && { lealtad: { activa: lealtad.activa, valorPunto } }) });
+      await configuracionAPI.actualizar({ caja: { conceptosGasto: conceptos, topeGastoSinPin: centavos }, descuentos: { motivos: listaMotivos }, comisiones: { envioDomicilio }, ...(lealtad && { lealtad: { activa: lealtad.activa, valorPunto } }) });
       toast.success('Configuración guardada');
     } catch (err) {
       toast.error(mensajeDeError(err, 'No se pudo guardar'));
@@ -112,6 +116,12 @@ export default function ConfiguracionCaja() {
             <span className="block text-xs text-slate-500 mt-1">Con $0.10, una compra de $400 da 20 puntos = $2.00.</span></label>
         </div>
       )}
+      <div className="border-t border-slate-100 pt-4 space-y-2">
+        <h3 className="font-semibold">Ventas en línea</h3>
+        <label className="block text-sm"><span className="font-medium">Comisión por envío a domicilio (%)</span>
+          <input className="mt-1 w-24 rounded-lg border border-slate-300 px-3 py-2 text-right tabular-nums" inputMode="decimal" value={comision} onChange={e => setComision(e.target.value)} />
+          <span className="block text-xs text-slate-500 mt-1">Sobre el total sin IVA de cada venta marcada «Envío a domicilio». Se le paga a quien la atendió (en Usuarios, marca «Ventas en línea»). Un cambio no afecta lo ya vendido.</span></label>
+      </div>
       <button type="submit" disabled={guardando} className="rounded-lg bg-emerald-600 text-white px-4 py-2 hover:bg-emerald-700 disabled:opacity-60">Guardar</button>
     </form>
   );

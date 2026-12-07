@@ -27,6 +27,8 @@ const usuarioSchema = new mongoose.Schema(
     activo: { type: Boolean, default: true },
     // Cajero que puede vender a clientes registrados (crédito, clínicas…). Sin esto, solo «Público en general».
     vendedorAutorizado: { type: Boolean, default: false },
+    // Atiende las ventas en línea: se le comisionan las ventas con envío a domicilio
+    ventasEnLinea: { type: Boolean, default: false },
 
     // Seguridad de inicio de sesión (en la BD, no en memoria: sirve en serverless)
     intentosFallidos: { type: Number, default: 0 },
@@ -97,7 +99,8 @@ usuarioSchema.methods.publico = function () {
     rol: this.rol,
     sucursales: this.sucursales,
     activo: this.activo,
-    vendedorAutorizado: Boolean(this.vendedorAutorizado)
+    vendedorAutorizado: Boolean(this.vendedorAutorizado),
+    ventasEnLinea: Boolean(this.ventasEnLinea)
   };
 };
 

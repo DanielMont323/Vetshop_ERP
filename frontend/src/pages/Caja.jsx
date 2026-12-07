@@ -14,6 +14,7 @@ import GastoCaja from '../components/caja/GastoCaja';
 import ClienteContacto from '../components/clientes/ClienteContacto';
 import BuscadorCliente from '../components/caja/BuscadorCliente';
 import LealtadCliente, { participaEnLealtad } from '../components/caja/LealtadCliente';
+import EnvioDomicilio from '../components/caja/EnvioDomicilio';
 import RecordatorioFormulario from '../components/recordatorios/RecordatorioFormulario';
 import SelectorReceta from '../components/caja/SelectorReceta';
 import { useDialogo } from '../contexts/DialogoContext';
@@ -30,6 +31,7 @@ export default function Caja() {
   const [creditoPendiente, setCreditoPendiente] = useState(null);
   const [vendedores, setVendedores] = useState([]);
   const [vendedorId, setVendedorId] = useState('');
+  const [envio, setEnvio] = useState(null);
   const [lineas, setLineas] = useState([]);
   const [esperaId, setEsperaId] = useState(null);
   const [cobrando, setCobrando] = useState(false);
@@ -134,7 +136,7 @@ export default function Caja() {
   const total = calculos.reduce((s, c) => s + c.importe, 0);
   const descuentoTotal = calculos.reduce((s, c) => s + c.descuento, 0);
   const pidePinDescuento = calculos.some(c => c.pidePin);
-  const listo = lineas.length > 0 && calculos.every(c => !c.error) && turnoAbierto && !cotizando;
+  const listo = lineas.length > 0 && calculos.every(c => !c.error) && turnoAbierto && !cotizando && (!envio || Boolean(envio.vendedor));
 
   const agregar = useCallback(producto => {
     if (!producto.activo) return toast.error(`${producto.nombre} está desactivado`);
@@ -159,6 +161,7 @@ export default function Caja() {
   const limpiar = () => {
     setLineas([]);
     setEsperaId(null);
+    setEnvio(null);
     setClienteId(clientes[0]?.id || '');
     enfocar('buscador-caja');
   };
@@ -173,7 +176,8 @@ export default function Caja() {
 
   // La venta tal como se manda al cobrar (también la usa la autorización a distancia)
   const datosVenta = pagos => ({
-    claveOperacion: clave, cliente: clientes[0]?.id === clienteId ? undefined : clienteId, partidas: partidasApi(), pagos
+    claveOperacion: clave, cliente: clientes[0]?.id === clienteId ? undefined : clienteId, partidas: partidasApi(), pagos,
+    ...(envio && { envio: { vendedor: envio.vendedor, direccion: envio.direccion.trim() || undefined } })
   });
 
   const cobrar = async (pagos, autorizacion, autorizacionCredito) => {
@@ -275,6 +279,7 @@ export default function Caja() {
             </label>
           )}
         </div>
+        <EnvioDomicilio valor={envio} onChange={setEnvio} cliente={cliente} />
         <div className="flex-1 overflow-y-auto">
           <LealtadCliente cliente={cliente} config={configLealtad} />
           <Carrito motivos={motivos} lineas={lineas} calculos={calculos} alCambiar={cambiar} alQuitar={quitar} alElegirReceta={setEligiendoReceta} />
