@@ -29,6 +29,7 @@ const Metas = lazy(() => import('./pages/Metas'));
 const Facturas = lazy(() => import('./pages/Facturas'));
 const Autofactura = lazy(() => import('./pages/Autofactura'));
 const RecetaPublica = lazy(() => import('./pages/RecetaPublica'));
+const CarnetPublico = lazy(() => import('./pages/CarnetPublico'));
 const Directorio = lazy(() => import('./pages/Directorio'));
 const Promociones = lazy(() => import('./pages/Promociones'));
 const Recordatorios = lazy(() => import('./pages/Recordatorios'));
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/autofactura" element={<Autofactura />} />
           <Route path="/receta/:token" element={<RecetaPublica />} />
+          <Route path="/carnet/:token" element={<CarnetPublico />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Inicio />} />
             <Route path="/cambiar-password" element={<><CambiarPassword /><MiPin /></>} />

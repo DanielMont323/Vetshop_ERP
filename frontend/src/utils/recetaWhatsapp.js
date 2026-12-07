@@ -14,7 +14,7 @@ export function textoRecetaWhatsapp(receta, url) {
 }
 
 // Con teléfono (10 dígitos de México) abre el chat directo; sin él, WhatsApp pide elegir el contacto.
-export function whatsappReceta(telefono, texto) {
+export function enlaceChat(telefono, texto) {
   const digitos = String(telefono || '').replace(/[^0-9]/g, '');
   const numero = digitos.length >= 10 ? `52${digitos.slice(-10)}` : '';
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;

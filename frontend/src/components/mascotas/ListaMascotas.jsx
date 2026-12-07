@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { PawPrint, Pencil, Plus } from 'lucide-react';
+import { PawPrint, Pencil, Plus, Syringe } from 'lucide-react';
 import { mascotasAPI, mensajeDeError } from '../../services/api';
 import { formatearFecha } from '../../utils/formato';
 import { ESPECIES, TAMANOS } from '../../utils/recordatorios';
 import MascotaFormulario from './MascotaFormulario';
+import CarnetMascota from '../carnet/CarnetMascota';
 
 // Edad aproximada a partir de 'AAAA-MM-DD'
 export function edad(nacimiento) {
@@ -27,8 +28,9 @@ export function describirMascota(m) {
 }
 
 // Mascotas de un cliente: lista, agregar, editar y dar de baja
-export default function ListaMascotas({ clienteId, mascotas, alCambiar }) {
+export default function ListaMascotas({ clienteId, mascotas, alCambiar, propietario = '', telefono = '' }) {
   const [editando, setEditando] = useState(null); // null | 'nueva' | mascota
+  const [carnet, setCarnet] = useState(null);
 
   const baja = async m => {
     try {
@@ -55,12 +57,14 @@ export default function ListaMascotas({ clienteId, mascotas, alCambiar }) {
               {m.notas && <p className="text-xs text-slate-500">{m.notas}</p>}
             </div>
             <div className="ml-auto flex shrink-0 gap-3">
+              <button type="button" onClick={() => setCarnet(m)} className="flex items-center gap-1 text-xs text-emerald-700 underline"><Syringe size={12} aria-hidden="true" /> Carnet</button>
               <button type="button" onClick={() => setEditando(m)} className="flex items-center gap-1 text-xs text-emerald-700 underline"><Pencil size={12} aria-hidden="true" /> Editar</button>
               <button type="button" onClick={() => baja(m)} className="text-xs text-slate-500 underline">Dar de baja</button>
             </div>
           </li>
         ))}
       </ul>
+      {carnet && <CarnetMascota mascota={carnet} propietario={propietario} telefono={telefono} alCerrar={() => setCarnet(null)} alCambiar={alCambiar} />}
       {editando && (
         <MascotaFormulario clienteId={clienteId} mascota={editando === 'nueva' ? null : editando} alCerrar={() => setEditando(null)} alGuardar={alCambiar} />
       )}

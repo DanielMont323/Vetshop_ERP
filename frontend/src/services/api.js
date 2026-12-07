@@ -216,6 +216,18 @@ export const recetasAPI = {
   enlace: id => api.post(`/recetas/${id}/enlace`)
 };
 
+// Carnet digital de la mascota (vacunas y desparasitaciones)
+export const carnetAPI = {
+  obtener: mascota => api.get(`/carnet/mascota/${mascota}`),
+  registrar: datos => api.post('/carnet', datos),
+  anular: (id, motivo) => api.post(`/carnet/${id}/anular`, { motivo }),
+  enlace: mascota => api.post(`/carnet/mascota/${mascota}/enlace`)
+};
+
+export const carnetPublicoAPI = {
+  ver: token => api.get(`/carnet-publico/${token}`)
+};
+
 // Pública (sin sesión): receta compartida por WhatsApp
 export const recetaPublicaAPI = {
   ver: token => api.get(`/receta-publica/${token}`)
