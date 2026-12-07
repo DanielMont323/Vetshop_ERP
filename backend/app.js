@@ -85,6 +85,8 @@ function crearApp({ rutasOperativas = [] } = {}) {
   app.use('/api/autofactura', require('./routes/autofactura'));
   // Pública: fotos del catálogo (para <img>, que no manda el token)
   app.use('/api/fotos-productos', require('./routes/fotosProductos'));
+  // Pública: receta compartida por WhatsApp (token firmado que vence a los 7 días)
+  app.use('/api/receta-publica', require('./routes/recetaPublica'));
   app.use('/api/usuarios', autenticar, require('./routes/usuarios'));
   app.use('/api/avisos', autenticar, require('./routes/avisos'));
   app.use('/api/sucursales', autenticar, require('./routes/sucursales'));

@@ -6,6 +6,7 @@ const { body, param, query } = require('express-validator');
 const { validar } = require('../middleware/validar');
 const { requirePermiso } = require('../middleware/permisos');
 const recetas = require('../services/recetas');
+const recetaPublica = require('../services/recetaPublica');
 const { ESTADOS } = require('../models/Receta');
 const { TIPOS, TAMANO_MAXIMO } = require('../services/almacenamiento');
 
@@ -96,6 +97,11 @@ router.put(
     res.json({ ok: true, datos: archivo });
   }
 );
+
+// POST /api/recetas/:id/enlace — enlace público para el propietario (vence en 7 días)
+router.post('/:id/enlace', validar([id]), async (req, res) => {
+  res.json({ ok: true, datos: await recetaPublica.crearEnlace(req.alcance, req.user, req.datos.id) });
+});
 
 router.get('/:id/archivo', validar([id]), async (req, res) => {
   const { buffer, tipo, nombre } = await recetas.leerArchivo(req.alcance, req.datos.id);

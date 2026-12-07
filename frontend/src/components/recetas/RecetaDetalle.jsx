@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { FileUp, Paperclip, X } from 'lucide-react';
+import { FileUp, MessageCircle, Paperclip, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { mensajeDeError, recetasAPI } from '../../services/api';
 import { NOMBRES_ESTADO_RECETA, formatearCantidad, formatearFecha } from '../../utils/formato';
 import { useDialogo } from '../../contexts/DialogoContext';
+import { textoRecetaWhatsapp, whatsappReceta } from '../../utils/recetaWhatsapp';
 
 // Detalle de una receta: medicamentos y entregas, archivo, validación (médico + PIN) y cancelación.
 export default function RecetaDetalle({ receta: inicial, alCerrar, alCambiar, alEditar }) {
@@ -60,6 +61,22 @@ export default function RecetaDetalle({ receta: inicial, alCerrar, alCambiar, al
       setPin('');
     } finally {
       setOcupado(false);
+    }
+  };
+
+  // Abre WhatsApp con el resumen y el enlace público (vence a los 7 días). La ventana se abre antes
+  // de pedir el enlace para que el navegador no la bloquee.
+  const enviarWhatsapp = async () => {
+    const ventana = window.open('', '_blank');
+    try {
+      const { token } = (await recetasAPI.enlace(receta.id)).data.datos;
+      const url = `${window.location.origin}/receta/${token}`;
+      const destino = whatsappReceta(receta.propietario.telefono, textoRecetaWhatsapp(receta, url));
+      if (ventana) ventana.location.href = destino;
+      else window.location.href = destino;
+    } catch (error) {
+      ventana?.close();
+      toast.error(mensajeDeError(error, 'No se pudo preparar el enlace'));
     }
   };
 
@@ -137,6 +154,11 @@ export default function RecetaDetalle({ receta: inicial, alCerrar, alCambiar, al
         <div className="flex justify-end gap-3">
           {editable && receta.partidas.every(p => p.cantidadEntregada === 0) && (
             <button type="button" onClick={cancelar} className="mr-auto rounded-lg border border-red-300 text-red-700 px-4 py-2 hover:bg-red-50">Cancelar receta</button>
+          )}
+          {receta.estado !== 'cancelada' && (
+            <button type="button" onClick={enviarWhatsapp} className="flex items-center gap-1 rounded-lg border border-emerald-600 text-emerald-700 px-4 py-2 hover:bg-emerald-50" title={receta.propietario.telefono ? `Enviar a ${receta.propietario.telefono}` : 'Sin teléfono: elegirás el contacto en WhatsApp'}>
+              <MessageCircle size={16} /> Enviar por WhatsApp
+            </button>
           )}
           {receta.estado === 'pendiente' && <button type="button" onClick={() => alEditar(receta)} className="rounded-lg border border-slate-300 px-4 py-2">Editar</button>}
           <button type="button" onClick={alCerrar} className="rounded-lg border border-slate-300 px-4 py-2">Cerrar</button>
