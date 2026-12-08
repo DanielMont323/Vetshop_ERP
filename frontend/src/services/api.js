@@ -120,6 +120,7 @@ export const listasPreciosAPI = {
 
 export const existenciasAPI = {
   listar: params => api.get('/existencias', { params }),
+  listarTodas: params => api.get('/existencias', { params, sinSucursal: true }),
   lotes: productoId => api.get(`/existencias/${productoId}/lotes`)
 };
 
