@@ -23,7 +23,7 @@ que se borra al cerrar). Todos los datos de demostración dicen «(prueba)».
 
 ## Cajero (`cajero.centro`)
 
-- [ ] **Caja**: escanear o buscar (F2) productos, cambiar cantidad, cobrar (F12) en efectivo con cambio; tarjeta;
+- [ ] **Caja**: escanear o buscar (F2) productos, cambiar cantidad, cobrar (F8) en efectivo con cambio; tarjeta;
   pago mixto.
 - [ ] Producto a granel en kg (Croqueta Gato a granel) con decimales.
 - [ ] Descuento: pide usuario y PIN del dueño.

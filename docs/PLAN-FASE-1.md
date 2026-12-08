@@ -51,7 +51,7 @@ Trabaja en este orden. Al terminar cada paso: pruebas verdes, resumen de cambios
 - Venta en espera (guardada sin consumir inventario).
 - Cancelación con autorización → movimientos de reversa.
 - Ticket imprimible (HTML para impresora térmica de 58/80 mm; sin html2canvas).
-- Pantalla de caja optimizada para teclado y lector de código de barras (atajos F2 buscar, F12 cobrar).
+- Pantalla de caja optimizada para teclado y lector de código de barras (atajos F2 buscar, F8 cobrar).
 
 ## Paso 6 — Recetas
 - `Receta`: folio, fecha, médico que prescribe, cédula, propietario, paciente (nombre, especie), **partidas[]** (producto, cantidad prescrita, cantidad entregada, lote entregado), archivo (foto/escaneo), validadaPor (médico responsable), venta. Una receta puede incluir varios medicamentos.
