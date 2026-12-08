@@ -148,7 +148,8 @@ async function registrar(alcance, actor, datos) {
   } catch (error) {
     throw solicitudInvalida(Object.values(error.errors || {})[0]?.message || 'Datos inválidos');
   }
-  if (datos.proximaCita) {
+  // matchedData deja `proximaCita: {}` aunque no se mande: solo se agenda si trae fecha y hora
+  if (datos.proximaCita?.fechaHora) {
     const proxima = await nuevaCita(alcance, actor, { mascota: mascota._id, fechaHora: datos.proximaCita.fechaHora, servicios: datos.proximaCita.servicios || doc.servicios });
     doc.proximaCita = proxima._id;
   }

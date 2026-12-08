@@ -121,4 +121,10 @@ describe('agenda y registro', () => {
     expect(estetica.detalle).toContain('pelo regular');
     expect(linea.some(i => i.tipo === 'compra')).toBe(true);
   });
+
+  test('registrar sin próxima cita no agenda nada', async () => {
+    const res = await api(cajero, 'post', '/api/estetica/servicios').send({ mascota: String(firu._id), servicios: ['Baño'] });
+    expect(res.status).toBe(201);
+    expect(res.body.datos.proximaCita ?? null).toBeNull();
+  });
 });
