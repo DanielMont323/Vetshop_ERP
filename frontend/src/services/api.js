@@ -359,7 +359,11 @@ export const reportesAPI = {
 export const avisosAPI = {
   mios: () => api.get('/avisos', { sinSucursal: true }),
   leido: id => api.post(`/avisos/${id}/leido`, null, { sinSucursal: true }),
-  todosLeidos: () => api.post('/avisos/leidos', null, { sinSucursal: true })
+  todosLeidos: () => api.post('/avisos/leidos', null, { sinSucursal: true }),
+  // Mensajes del dueño a sus trabajadores
+  enviados: () => api.get('/avisos/mensajes', { sinSucursal: true }),
+  enviar: datos => api.post('/avisos/mensajes', datos, { sinSucursal: true }),
+  borrar: id => api.delete(`/avisos/mensajes/${id}`, { sinSucursal: true })
 };
 
 // Autorización a distancia: el cajero pide, el dueño aprueba desde su sesión con su PIN

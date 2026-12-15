@@ -53,6 +53,8 @@ const PERMISOS = [
   'cuentas_pagar:gestionar',
   'metas:gestionar',
   'configuracion:gestionar',
+  // Mandar avisos (campanita) a los trabajadores
+  'avisos:enviar',
   // Clientes: alta rápida y datos de contacto desde la caja (el crédito y la lista de precios siguen siendo del dueño)
   'clientes:registrar',
   // Carnet digital de la mascota: vacunas y desparasitaciones
