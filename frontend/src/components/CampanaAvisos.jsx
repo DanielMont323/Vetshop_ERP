@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { avisosAPI } from '../services/api';
@@ -8,6 +8,19 @@ import { formatearFecha } from '../utils/formato';
 // Campanita de avisos (mercancía en camino, recibida, cancelada…). Se consulta cada 30 s y al volver a la
 // pestaña; cuando llega uno nuevo suena y vibra. Al abrir un aviso se marca leído y lleva a su pantalla.
 const CADA_MS = 30000;
+const ANCHO = 352; // 22rem
+const MARGEN = 8;
+
+// Posición del panel pegada a la campanita pero siempre dentro de la pantalla: en PC la campanita puede quedar
+// a la izquierda (el menú ocupa dos renglones) y en el celular a la derecha.
+function posicionPanel(boton) {
+  const r = boton.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const ancho = Math.min(ANCHO, vw - MARGEN * 2);
+  const izquierda = Math.min(Math.max(r.right - ancho, MARGEN), vw - ancho - MARGEN);
+  const arriba = r.bottom + MARGEN;
+  return { left: izquierda, top: arriba, width: ancho, maxHeight: Math.max(200, Math.min(window.innerHeight * 0.7, window.innerHeight - arriba - MARGEN)) };
+}
 
 export default function CampanaAvisos() {
   const navigate = useNavigate();
@@ -16,6 +29,8 @@ export default function CampanaAvisos() {
   const [abierto, setAbierto] = useState(false);
   const vistos = useRef(null);
   const caja = useRef(null);
+  const boton = useRef(null);
+  const [pos, setPos] = useState(null);
 
   const recargar = useCallback(async () => {
     try {
@@ -51,6 +66,18 @@ export default function CampanaAvisos() {
     };
   }, [abierto]);
 
+  useLayoutEffect(() => {
+    if (!abierto) return undefined;
+    const medir = () => boton.current && setPos(posicionPanel(boton.current));
+    medir();
+    window.addEventListener('resize', medir);
+    window.addEventListener('scroll', medir, true);
+    return () => {
+      window.removeEventListener('resize', medir);
+      window.removeEventListener('scroll', medir, true);
+    };
+  }, [abierto]);
+
   const abrir = async a => {
     setAbierto(false);
     if (!a.leido) {
@@ -68,7 +95,7 @@ export default function CampanaAvisos() {
   return (
     <div className="relative" ref={caja}>
       <button
-        type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} title="Avisos"
+        ref={boton} type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} title="Avisos"
         aria-label={sinLeer ? `${sinLeer} avisos sin leer` : 'Avisos'}
         className={`relative p-2 rounded-lg hover:bg-slate-100 ${sinLeer ? 'text-sky-700' : 'text-slate-500'}`}
       >
@@ -77,8 +104,8 @@ export default function CampanaAvisos() {
           <span className="absolute -top-0.5 -right-0.5 min-w-[1.25rem] h-5 px-1 rounded-full bg-red-600 text-white text-xs font-semibold grid place-items-center">{sinLeer > 99 ? '99+' : sinLeer}</span>
         )}
       </button>
-      {abierto && (
-        <div className="fixed inset-x-2 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-[22rem] max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg z-30">
+      {abierto && pos && (
+        <div style={pos} className="fixed overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg z-30">
           <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100">
             <span className="font-semibold text-sm">Avisos</span>
             {sinLeer > 0 && <button type="button" onClick={todos} className="text-xs text-emerald-700 hover:underline">Marcar todos como leídos</button>}
