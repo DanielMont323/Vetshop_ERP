@@ -5,12 +5,15 @@ import { mensajeDeError, recordatoriosAPI } from '../services/api';
 import { useDialogo } from '../contexts/DialogoContext';
 import { TIPOS_RECORDATORIO, enlaceWhatsapp, fechaLarga, mensajeWhatsapp } from '../utils/recordatorios';
 import { hoyLocal } from '../utils/formato';
+import { useAuth } from '../contexts/AuthContext';
+import AvisosEnviados from '../components/avisos/AvisosEnviados';
 
 const VISTAS = [['hoy', 'Para avisar hoy'], ['proximos', 'Próximos 30 días'], ['avisados', 'Ya avisados']];
 
 // Recordatorios de la sucursal: el cajero abre WhatsApp con el mensaje listo y lo marca como avisado.
 export default function Recordatorios() {
   const { confirmar } = useDialogo();
+  const { puede } = useAuth();
   const [vista, setVista] = useState('hoy');
   const [lista, setLista] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -63,6 +66,7 @@ export default function Recordatorios() {
           ))}
         </div>
       </div>
+      {puede('avisos:enviar') && <AvisosEnviados />}
       <p className="text-sm text-slate-600">Para programar uno nuevo, abre la ficha del cliente en <strong>Clientes</strong>, o hazlo desde la caja después de vender alimento.</p>
       <div className="bg-white rounded-xl shadow overflow-x-auto">
         <table className="w-full text-sm">
