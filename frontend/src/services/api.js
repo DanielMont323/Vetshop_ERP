@@ -141,7 +141,9 @@ export const comprasAPI = {
   actualizar: (id, datos) => api.put(`/compras/${id}`, datos),
   confirmar: id => api.post(`/compras/${id}/confirmar`),
   cancelar: (id, motivo) => api.post(`/compras/${id}/cancelar`, { motivo }),
-  sugeridas: params => api.get('/compras/sugeridas', { params })
+  sugeridas: params => api.get('/compras/sugeridas', { params }),
+  ventaSemanal: params => api.get('/compras/venta-semanal', { params }),
+  compararTiendas: params => api.get('/compras/venta-semanal/comparar', { params, sinSucursal: true })
 };
 
 export const mascotasAPI = {

@@ -145,4 +145,4 @@ async function calcular(alcance, { dias = 30, cobertura = 15, categoria, todos =
   };
 }
 
-module.exports = { calcular, PERIODOS, redondear };
+module.exports = { calcular, PERIODOS, redondear, existenciaPorProducto, enCamino, proveedorHabitual };

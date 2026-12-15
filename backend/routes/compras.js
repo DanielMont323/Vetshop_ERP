@@ -8,6 +8,7 @@ const compras = require('../services/compras');
 const { ESTADOS } = require('../models/Compra');
 const { CATEGORIAS } = require('../models/Producto');
 const sugeridos = require('../services/sugeridos');
+const ventaSemanal = require('../services/ventaSemanal');
 
 const router = express.Router();
 router.use(requirePermiso('recepcion:registrar'));
@@ -60,6 +61,32 @@ router.get(
   ]),
   async (req, res) => {
     res.json({ ok: true, ...(await sugeridos.calcular(req.alcance, req.datos)) });
+  }
+);
+
+// GET /api/compras/venta-semanal?semanas=8&cobertura=2&categoria=…&todos=false — venta por semana de la sucursal
+router.get(
+  '/venta-semanal',
+  validar([
+    query('semanas').optional().isIn(ventaSemanal.SEMANAS.map(String)).withMessage(`Semanas: ${ventaSemanal.SEMANAS.join(', ')}`).toInt(),
+    query('cobertura').optional().isInt({ min: 1, max: 12 }).withMessage('Cubrir: de 1 a 12 semanas').toInt(),
+    query('categoria').optional().isIn(CATEGORIAS),
+    query('todos').optional().isBoolean().toBoolean()
+  ]),
+  async (req, res) => {
+    res.json({ ok: true, ...(await ventaSemanal.porSucursal(req.alcance, req.datos)) });
+  }
+);
+
+// GET /api/compras/venta-semanal/comparar?semanas=8&categoria=… — promedio semanal por tienda (sin X-Sucursal)
+router.get(
+  '/venta-semanal/comparar',
+  validar([
+    query('semanas').optional().isIn(ventaSemanal.SEMANAS.map(String)).withMessage(`Semanas: ${ventaSemanal.SEMANAS.join(', ')}`).toInt(),
+    query('categoria').optional().isIn(CATEGORIAS)
+  ]),
+  async (req, res) => {
+    res.json({ ok: true, ...(await ventaSemanal.comparar(req.alcance, req.datos)) });
   }
 );
 
