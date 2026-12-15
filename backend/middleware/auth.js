@@ -47,6 +47,7 @@ async function autenticar(req, res, next) {
       usuario: usuario.usuario,
       rol: usuario.rol,
       vendedorAutorizado: Boolean(usuario.vendedorAutorizado),
+      ventasMostrador: Boolean(usuario.ventasMostrador),
       sucursales: usuario.sucursales || []
     };
     next();

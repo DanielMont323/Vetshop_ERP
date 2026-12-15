@@ -16,7 +16,8 @@ const rol = body('rol').isIn(ROLES).withMessage(`Rol inválido (${ROLES.join(', 
 const sucursales = body('sucursales').isArray({ max: 20 }).withMessage('sucursales debe ser una lista');
 const vendedor = [
   body('vendedorAutorizado').optional().isBoolean({ strict: true }).withMessage('vendedorAutorizado debe ser true o false'),
-  body('ventasEnLinea').optional().isBoolean({ strict: true }).withMessage('ventasEnLinea debe ser true o false')
+  body('ventasEnLinea').optional().isBoolean({ strict: true }).withMessage('ventasEnLinea debe ser true o false'),
+  body('ventasMostrador').optional().isBoolean({ strict: true }).withMessage('ventasMostrador debe ser true o false')
 ];
 const sucursalId = body('sucursales.*').isMongoId().withMessage('Id de sucursal inválido');
 const password = campo => body(campo).isString().isLength({ min: MIN_LONGITUD_PASSWORD, max: 128 })

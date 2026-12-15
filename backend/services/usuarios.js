@@ -26,11 +26,11 @@ async function listar({ incluirInactivos = false } = {}) {
   return lista.map(u => ({ ...u.publico(), bloqueadoHasta: u.bloqueadoHasta }));
 }
 
-async function crear({ nombre, usuario, password, rol, sucursales, pin, vendedorAutorizado, ventasEnLinea }, actor) {
+async function crear({ nombre, usuario, password, rol, sucursales, pin, vendedorAutorizado, ventasEnLinea, ventasMostrador }, actor) {
   return conTransaccion(async session => {
     const ids = rol === 'dueno' ? [] : aIds(sucursales);
     await validarSucursales(ids, session);
-    const nuevo = new Usuario({ nombre, usuario, rol, sucursales: ids, vendedorAutorizado: Boolean(vendedorAutorizado), ventasEnLinea: Boolean(ventasEnLinea) });
+    const nuevo = new Usuario({ nombre, usuario, rol, sucursales: ids, vendedorAutorizado: Boolean(vendedorAutorizado), ventasEnLinea: Boolean(ventasEnLinea), ventasMostrador: Boolean(ventasMostrador) });
     await nuevo.establecerPassword(password);
     if (pin !== undefined) {
       if (!nuevo.usaPin()) throw solicitudInvalida('Solo el dueño y el médico responsable usan PIN');
@@ -72,6 +72,7 @@ async function actualizar(id, cambios, actor) {
       usuario.vendedorAutorizado = cambios.vendedorAutorizado; // el permiso se lee en cada petición: aplica de inmediato
     }
     if (cambios.ventasEnLinea !== undefined) usuario.ventasEnLinea = cambios.ventasEnLinea;
+    if (cambios.ventasMostrador !== undefined) usuario.ventasMostrador = cambios.ventasMostrador; // aplica en la siguiente petición
     if (cambios.sucursales !== undefined) {
       const ids = usuario.rol === 'dueno' ? [] : aIds(cambios.sucursales);
       await validarSucursales(ids, session);

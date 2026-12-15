@@ -29,6 +29,8 @@ const usuarioSchema = new mongoose.Schema(
     vendedorAutorizado: { type: Boolean, default: false },
     // Atiende las ventas en línea: se le comisionan las ventas con envío a domicilio
     ventasEnLinea: { type: Boolean, default: false },
+    // Médico o almacén que también cobra en caja (ver PERMISOS_MOSTRADOR en config/permisos.js)
+    ventasMostrador: { type: Boolean, default: false },
 
     // Seguridad de inicio de sesión (en la BD, no en memoria: sirve en serverless)
     intentosFallidos: { type: Number, default: 0 },
@@ -100,7 +102,8 @@ usuarioSchema.methods.publico = function () {
     sucursales: this.sucursales,
     activo: this.activo,
     vendedorAutorizado: Boolean(this.vendedorAutorizado),
-    ventasEnLinea: Boolean(this.ventasEnLinea)
+    ventasEnLinea: Boolean(this.ventasEnLinea),
+    ventasMostrador: Boolean(this.ventasMostrador)
   };
 };
 
