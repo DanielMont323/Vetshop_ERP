@@ -29,7 +29,7 @@ const vision = req => ({
 });
 function puedeConsultar(req, res, next) {
   const { verTodas } = vision(req);
-  if (verTodas || tienePermiso(req.user.rol, 'ventas:ver_propias_del_dia')) return next();
+  if (verTodas || tienePermiso(req.user, 'ventas:ver_propias_del_dia')) return next();
   return requirePermiso('ventas:ver_todas')(req, res, next);
 }
 

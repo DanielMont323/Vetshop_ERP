@@ -98,11 +98,17 @@ function existePermiso(permiso) {
 // como vendedor autorizado (Usuario.vendedorAutorizado).
 const PERMISOS_VENDEDOR = new Set(['ventas:clientes_registrados', 'credito:vender', 'cobranza:registrar_abono']);
 
+// «Ventas de mostrador» (Usuario.ventasMostrador): el dueño se las habilita a un médico o a almacén para que
+// cobre en caja como un cajero normal (solo «Público en general» y clientes de mostrador).
+const PERMISOS_MOSTRADOR = new Set(['ventas:cobrar', 'ventas:ver_propias_del_dia', 'corte:capturar_conteo', 'clientes:registrar']);
+const ROLES_CON_MOSTRADOR = ['medico_responsable', 'almacen'];
+const conMostrador = sujeto => typeof sujeto === 'object' && Boolean(sujeto?.ventasMostrador) && ROLES_CON_MOSTRADOR.includes(sujeto.rol);
+
 // `sujeto`: el rol (texto) o el usuario ({ rol, vendedorAutorizado }). Con el rol solo no se aplica la restricción
 // del vendedor: úsalo con el usuario siempre que se revise lo que puede hacer una persona.
 function tienePermiso(sujeto, permiso) {
   const rol = typeof sujeto === 'string' ? sujeto : sujeto?.rol;
-  if (!permisosPorRol[rol]?.has(permiso)) return false;
+  if (!permisosPorRol[rol]?.has(permiso)) return conMostrador(sujeto) && PERMISOS_MOSTRADOR.has(permiso);
   if (typeof sujeto === 'object' && rol === 'cajero' && !sujeto.vendedorAutorizado && PERMISOS_VENDEDOR.has(permiso)) return false;
   return true;
 }
@@ -110,13 +116,15 @@ function tienePermiso(sujeto, permiso) {
 // Cajero sin «vendedor autorizado»: solo clientes de mostrador (tipo público y sin crédito): «Público en general»
 // y los que se registran para factura o puntos. Nada de clínicas, veterinarias ni clientes de cobranza.
 function soloClientesDeMostrador(usuario) {
-  return usuario?.rol === 'cajero' && !tienePermiso(usuario, 'ventas:clientes_registrados');
+  return (usuario?.rol === 'cajero' || conMostrador(usuario)) && !tienePermiso(usuario, 'ventas:clientes_registrados');
 }
 const esClienteDeMostrador = c => c.tipo === 'publico' && !c.credito?.activo;
 
 function permisosDe(sujeto) {
   const rol = typeof sujeto === 'string' ? sujeto : sujeto?.rol;
-  return [...(permisosPorRol[rol] || [])].filter(p => tienePermiso(sujeto, p));
+  const base = [...(permisosPorRol[rol] || [])];
+  const extra = conMostrador(sujeto) ? [...PERMISOS_MOSTRADOR].filter(p => !base.includes(p)) : [];
+  return [...base, ...extra].filter(p => tienePermiso(sujeto, p));
 }
 
 // Comprobación al cargar: la matriz solo usa permisos declarados
@@ -126,4 +134,4 @@ for (const [rol, lista] of Object.entries(MATRIZ)) {
   }
 }
 
-module.exports = { ROLES, ROLES_CON_PIN, PERMISOS, PERMISOS_VENDEDOR, MATRIZ, soloClientesDeMostrador, esClienteDeMostrador, existePermiso, tienePermiso, permisosDe };
+module.exports = { ROLES, ROLES_CON_PIN, ROLES_CON_MOSTRADOR, PERMISOS, PERMISOS_VENDEDOR, PERMISOS_MOSTRADOR, MATRIZ, soloClientesDeMostrador, esClienteDeMostrador, existePermiso, tienePermiso, permisosDe };

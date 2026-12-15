@@ -10,7 +10,9 @@ import ProductoFormulario from '../components/ProductoFormulario';
 const POR_PAGINA = 50;
 
 export default function Productos() {
-  const { puede } = useAuth();
+  const { puede, usuario } = useAuth();
+  // Médicos y dueño ven también el precio de mayoreo (los cajeros solo el de público)
+  const verMayoreo = ['medico_responsable', 'dueno'].includes(usuario?.rol);
   const [q, setQ] = useState('');
   const [categoria, setCategoria] = useState('');
   const [verInactivos, setVerInactivos] = useState(false);
@@ -87,6 +89,7 @@ export default function Productos() {
               <th className="px-3 py-2">Categoría</th>
               <th className="px-3 py-2">Unidad</th>
               <th className="px-3 py-2 text-right">Precio público</th>
+              {verMayoreo && <th className="px-3 py-2 text-right">Mayoreo</th>}
             </tr>
           </thead>
           <tbody>
@@ -109,11 +112,17 @@ export default function Productos() {
                   {formatearDinero(p.precios.publico)}
                   {p.unidad === 'kg' && p.precios.publico !== undefined && <span className="text-xs text-slate-500"> /kg</span>}
                 </td>
+                {verMayoreo && (
+                  <td className="px-3 py-2 text-right tabular-nums">
+                    {formatearDinero(p.precios.mayoreo)}
+                    {p.unidad === 'kg' && p.precios.mayoreo !== undefined && <span className="text-xs text-slate-500"> /kg</span>}
+                  </td>
+                )}
               </tr>
             ))}
             {!cargando && resultado.datos.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-6 text-center text-slate-500">No hay productos que coincidan.</td>
+                <td colSpan={verMayoreo ? 6 : 5} className="px-3 py-6 text-center text-slate-500">No hay productos que coincidan.</td>
               </tr>
             )}
           </tbody>
