@@ -25,6 +25,7 @@ const CuentasPorPagar = lazy(() => import('./pages/CuentasPorPagar'));
 const Conteos = lazy(() => import('./pages/Conteos'));
 const CadenaFrio = lazy(() => import('./pages/CadenaFrio'));
 const ComprasSugeridas = lazy(() => import('./pages/ComprasSugeridas'));
+const VentaSemanal = lazy(() => import('./pages/VentaSemanal'));
 const Metas = lazy(() => import('./pages/Metas'));
 const Facturas = lazy(() => import('./pages/Facturas'));
 const Autofactura = lazy(() => import('./pages/Autofactura'));
@@ -89,6 +90,7 @@ export default function App() {
             <Route path="/cuentas-por-pagar" element={<Protegida permisos={['cuentas_pagar:gestionar']}><CuentasPorPagar /></Protegida>} />
             <Route path="/conteos" element={<Protegida permisos={['conteo_fisico:capturar']}><Conteos /></Protegida>} />
             <Route path="/cadena-frio" element={<Protegida permisos={['cadena_frio:capturar']}><CadenaFrio /></Protegida>} />
+            <Route path="/venta-semanal" element={<Protegida permisos={['recepcion:registrar']}><VentaSemanal /></Protegida>} />
             <Route path="/compras-sugeridas" element={<Protegida permisos={['recepcion:registrar']}><ComprasSugeridas /></Protegida>} />
             <Route path="/metas" element={<Protegida permisos={['reportes:ver']}><Metas /></Protegida>} />
             <Route path="/clientes" element={<Protegida permisos={['clientes:registrar', 'clientes:gestionar']}><Directorio /></Protegida>} />

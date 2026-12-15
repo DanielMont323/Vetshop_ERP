@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ClipboardList, Plus, ShoppingBag, ThermometerSnowflake } from 'lucide-react';
+import { ClipboardList, Plus, ShoppingBag, ThermometerSnowflake, CalendarRange } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import { comprasAPI, mensajeDeError } from '../services/api';
@@ -47,6 +47,9 @@ export default function Compras() {
         </Link>
         <Link to="/compras-sugeridas" className="flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">
           <ShoppingBag size={16} aria-hidden="true" /> Compras sugeridas
+        </Link>
+        <Link to="/venta-semanal" className="flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">
+          <CalendarRange size={16} aria-hidden="true" /> Venta por semana
         </Link>
         <button type="button" onClick={() => setAbierta('nueva')} className="flex items-center gap-1 rounded-lg bg-emerald-600 text-white px-3 py-2 hover:bg-emerald-700">
           <Plus size={18} aria-hidden="true" /> Nueva recepción

@@ -103,7 +103,7 @@ export default function Pedidos() {
         </div>
         <button type="button" onClick={() => setEditando('nuevo')} className="flex items-center gap-1 rounded-lg bg-emerald-600 text-white px-3 py-2 hover:bg-emerald-700"><Plus size={18} /> Nuevo pedido</button>
       </div>
-      <p className="text-sm text-slate-600">También puedes armarlos desde <Link to="/compras-sugeridas" className="text-emerald-700 underline">Compras sugeridas</Link>. Lo que falta por surtir de un pedido enviado cuenta como «en camino».</p>
+      <p className="text-sm text-slate-600">También puedes armarlos desde <Link to="/compras-sugeridas" className="text-emerald-700 underline">Compras sugeridas</Link> o desde <Link to="/venta-semanal" className="text-emerald-700 underline">Venta por semana</Link>. Lo que falta por surtir de un pedido enviado cuenta como «en camino».</p>
 
       <div className="space-y-3">
         {lista.length === 0 && <p className="text-slate-500">No hay pedidos en esta vista.</p>}
