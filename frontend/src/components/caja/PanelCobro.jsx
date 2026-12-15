@@ -6,7 +6,7 @@ import PedirADistancia from '../autorizacion/PedirADistancia';
 
 const campo = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-right text-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500';
 
-// Captura de pagos (mixtos). El cambio solo sale del efectivo. F12 o Enter cobra; Esc cierra.
+// Captura de pagos (mixtos). El cambio solo sale del efectivo. F8 o Enter cobra (F12 la reserva el navegador para sus herramientas y F9 el lector de Edge); Esc cierra.
 // Si el cliente tiene crédito, aparece «A crédito» (lo que queda a su cuenta). Si el servidor responde que
 // rebasa el límite o tiene vencido (creditoPendiente), se pide el PIN del dueño y se vuelve a cobrar.
 // Con `lealtad` ({ puntos, valorPunto }) aparece «Puntos»: lo que se paga con el saldo de puntos del cliente.
@@ -78,7 +78,7 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
   };
 
   const teclas = e => {
-    if (e.key === 'F12' || (e.key === 'Enter' && e.target.tagName === 'INPUT')) {
+    if (e.key === 'F8' || (e.key === 'Enter' && e.target.tagName === 'INPUT')) {
       e.preventDefault();
       cobrar();
     } else if (e.key === 'Escape') {
@@ -169,7 +169,7 @@ export default function PanelCobro({ total, cliente, pideAutorizacion, creditoPe
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
         <button type="button" onClick={cobrar} disabled={Boolean(error) || cobrando} className="w-full rounded-lg bg-emerald-600 text-white text-lg font-semibold py-3 hover:bg-emerald-700 disabled:opacity-50">
-          {cobrando ? 'Cobrando…' : 'Cobrar (F12)'}
+          {cobrando ? 'Cobrando…' : 'Cobrar (F8)'}
         </button>
       </div>
     </div>

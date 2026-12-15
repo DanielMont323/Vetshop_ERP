@@ -70,7 +70,7 @@ Revisa `docs/PENDIENTES.md`. Para el piloto conviene resolver o aceptar explíci
 
 Usar `npm run dev:memoria` (local) o una base de demostración (`npm run seed-demo` en una base vacía).
 
-- [ ] Cajero: abrir turno con el fondo, cobrar (lector, F2, F12), cliente y lista de precios, venta en espera,
+- [ ] Cajero: abrir turno con el fondo, cobrar (lector, F2, F8), cliente y lista de precios, venta en espera,
   producto con receta, reimprimir ticket, corte ciego al final del día.
 - [ ] Dueño: autorizar descuento, cancelación, corrección de forma de pago, diferencia de corte; revisar el tablero
   y descargar el Excel de ventas.
